@@ -36,7 +36,7 @@
  * Both buffer sets hold the same base image, so this holds across them.
  *
  * Usage: rl_board --mode serial|double [--clear full|lean] [--xfer allocated|used]
- *          [--handoff full|delta|reasonlink] [--resident] [--nn nvdla|trace] [--n N] [--data DIR]
+ *          [--handoff full|delta|reasonlink] [--resident] [--nn nvdla|trace] [--n N] [--first F] [--data DIR]
  *          [--loadable FILE] [--csv FILE]
  */
 #define _GNU_SOURCE
@@ -345,11 +345,11 @@ int main(int argc, char **argv)
 {
     const char *data = "/root/CU_SATACCEL/rl/data", *loadable = "/root/CU_SATACCEL/rl/rl_lenet_ip2.nvdla", *csv = NULL;
     int dbl = 0, lean_clear = 0;
-    uint32_t n_req = 0;
+    uint32_t n_req = 0, first = 0;
     static struct option opts[] = {
         {"mode", 1, 0, 'm'}, {"clear", 1, 0, 'c'}, {"xfer", 1, 0, 'x'}, {"nn", 1, 0, 'k'}, {"n", 1, 0, 'n'},
         {"data", 1, 0, 'd'}, {"loadable", 1, 0, 'l'}, {"csv", 1, 0, 'o'}, {"handoff", 1, 0, 'h'},
-        {"resident", 0, 0, 'r'},
+        {"resident", 0, 0, 'r'}, {"first", 1, 0, 'f'},
         {0, 0, 0, 0}};
     int o;
     while ((o = getopt_long(argc, argv, "", opts, NULL)) != -1) {
@@ -359,6 +359,7 @@ int main(int argc, char **argv)
         case 'x': LEAN_XFER = !strcmp(optarg, "used"); break;
         case 'k': USE_TRACE = !strcmp(optarg, "trace"); break;
         case 'n': n_req = (uint32_t)atoi(optarg); break;
+        case 'f': first = (uint32_t)atoi(optarg); break;
         case 'd': data = optarg; break;
         case 'l': loadable = optarg; break;
         case 'o': csv = optarg; break;
@@ -377,8 +378,11 @@ int main(int argc, char **argv)
     if (rl_cnf_read_dimacs(&BASE, p)) die("cannot read base.cnf");
     snprintf(p, sizeof p, "%s/reference.bin", data);
     if (rl_reference_read(&REF, p)) die("cannot read reference.bin");
-    uint32_t n = n_req && n_req < CELLS.num_puzzles ? n_req : CELLS.num_puzzles;
-    R = calloc(n, sizeof(rec_t));
+    /* puzzles first .. first+n-1 (e.g. --first 100 --n 100: the held-out set) */
+    if (first >= CELLS.num_puzzles) die("--first is past the last puzzle");
+    uint32_t avail = CELLS.num_puzzles - first;
+    uint32_t n = n_req && n_req < avail ? n_req : avail;
+    R = calloc(first + n, sizeof(rec_t));   /* indexed by puzzle number */
 
     if (RL && USE_TRACE) die("--handoff reasonlink reads NVDLA's real output; not with --nn trace");
     if (RESIDENT && !DELTA) die("--resident needs --handoff delta or reasonlink (one base image for all puzzles)");
@@ -436,16 +440,16 @@ int main(int argc, char **argv)
     uint64_t t_begin = rl_cycles();
     if (!dbl) {
         for (uint32_t k = 0; k < n; k++) {
-            prepare(&slot[0], k);
+            prepare(&slot[0], first + k);
             start(&slot[0]);
             finish(&slot[0]);
         }
     } else {
-        prepare(&slot[0], 0);
+        prepare(&slot[0], first);
         start(&slot[0]);
         for (uint32_t k = 1; k < n; k++) {
             slot_t *s = &slot[k % 2], *prev = &slot[(k - 1) % 2];
-            prepare(s, k);           /* overlaps the tile solving k-1 */
+            prepare(s, first + k);   /* overlaps the tile solving the previous puzzle */
             finish(prev);
             start(s);
         }
@@ -461,14 +465,14 @@ int main(int argc, char **argv)
     if (csv && !f) die("cannot write csv");
     if (f) {
         fprintf(f, "# mode=%s clear=%s xfer=%s solver=sataccel nn=%s handoff=%s timer=%s cycles_per_us=%.3f "
-                   "wall_cycles=%llu puzzles=%u warmup=0 poll_us=0 base_load_cycles=%llu resident=%d\n",
+                   "wall_cycles=%llu puzzles=%u warmup=0 poll_us=0 base_load_cycles=%llu resident=%d first=%u\n",
                 mode, clear, xfer, USE_TRACE ? "trace" : "nvdla", RL ? "reasonlink" : DELTA ? "delta" : "full", RL_TIMER_NAME, cpu,
-                (unsigned long long)wall, n, (unsigned long long)base_load, RESIDENT);
+                (unsigned long long)wall, n, (unsigned long long)base_load, RESIDENT, first);
         fprintf(f, "puzzle,givens,nn_cyc,argmax_cyc,image_cyc,xfer_cyc,xfer_bytes,sync_cyc,stall_cyc,sat_cyc,sat,"
                    "decisions,propagations,conflicts,grid,tile_busy,tile_mem_active,tile_mem_stall,nn_mismatch,"
                    "tile_rd_beats\n");
     }
-    for (uint32_t k = 0; k < n; k++) {
+    for (uint32_t k = first; k < first + n; k++) {
         rec_t *r = &R[k];
         int ok = r->sat_flag == rl_reference_sat(&REF, k) &&
                  (r->sat_flag != 1 || !memcmp(r->grid, rl_reference_solved(&REF, k), RL_CELLS));

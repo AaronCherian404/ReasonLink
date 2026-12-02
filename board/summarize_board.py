@@ -73,15 +73,18 @@ def main():
             share = float((wall - nn.sum() - sat.sum()) / n) / (wall / n)
         grids = [[int(ch) for ch in r["grid"]] for r in rows]
         sats = [int(r["sat"]) for r in rows]
-        if first is None:
-            first = (grids, sats)
+        # rows carry their puzzle number (rl_board --first: e.g. the held-out puzzles 100-199);
+        # runs are compared with the first run over the same puzzles
+        ids = tuple(int(r["puzzle"]) for r in rows)
+        first = first if first is not None else {}
+        first.setdefault(ids, (grids, sats))
         exact = alt = bad = 0
-        for p in range(n):
-            if sats[p] != ref_sat[p]:
+        for p, q in enumerate(ids):
+            if sats[p] != ref_sat[q]:
                 bad += 1
-            elif not ref_sat[p] or grids[p] == ref_solved[p].tolist():
+            elif not ref_sat[q] or grids[p] == ref_solved[q].tolist():
                 exact += 1
-            elif valid_alternative(grids[p], ref_given[p].tolist()):
+            elif valid_alternative(grids[p], ref_given[q].tolist()):
                 alt += 1
             else:
                 bad += 1
@@ -101,7 +104,7 @@ def main():
             # (a count, not cycles: not divided by cycles_per_us)
             "tile_read_bytes": float(np.median([float(r["tile_rd_beats"]) for r in rows])) * 8
                                if "tile_rd_beats" in rows[0] else None,
-            "check": {"identical_across_runs": (grids, sats) == first, "match_reference": exact,
+            "check": {"identical_across_runs": (grids, sats) == first[ids], "match_reference": exact,
                       "valid_alternative": alt, "wrong": bad, "nvdla_cells_differing": nn_mism},
         }
     lines = ["| Run | T_nn | T_conv | T_xfer | T_sync | T_sat | Handoff share | ms/puzzle (wall, no SSH stalls) "

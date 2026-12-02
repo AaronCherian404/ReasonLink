@@ -1,0 +1,62 @@
+#!/bin/sh
+# On the board: clean repeated runs for Milestone 4 (P3 protocol).
+#   13 configurations x 3 repeats, held-out puzzles (RL_FIRST=100, RL_N=100),
+#   in the randomized order of /root/rl_order.txt ("<rep> <config>" per line,
+#   generated and recorded on torino by m4_run.sh).
+# Nothing here needs the network: progress goes to the serial console as
+# "RLREP ..." lines (read from the UART log on torino), so nobody has to SSH
+# into the board while a run is being timed. Results: results/m4/.
+RL=/root/CU_SATACCEL/rl
+cd $RL || exit 1
+BIN=${RL_BIN:-/root/rl_board_m4}
+FIRST=${RL_FIRST:-100}
+N=${RL_N:-100}
+OUT=results/m4
+mkdir -p $OUT
+dmesg -n 1
+kill $(pidof klogd) 2>/dev/null
+say() { echo "RLREP $(cut -d' ' -f1 /proc/uptime) $*" | tee -a /root/rl_repeats.log > /dev/console; }
+
+# Bring-up checks (as rl_batch.sh): stop if either accelerator is unhealthy
+irqs() { awk '/sataccel/ {print $2}' /proc/interrupts; }
+i0=$(irqs)
+sa=$(/root/CU_SATACCEL/sataccel_run cnf "$RL/data/base.cnf" 1)
+nv=$(cd /root/NV_NVDLA && ./nvdla_runtime --loadable lenet_mnist.nvdla --image seven.pgm --rawdump > /dev/null && cat output.dimg)
+say "checks: sataccel [$(echo "$sa" | head -1)] irq $i0->$(irqs); nvdla seven.pgm [$(echo $nv)]"
+echo "$sa" | grep -q "^1/1 correct" && [ "$(echo $nv)" = "0 2 0 0 0 0 0 124 0 0" ] \
+  || { say "CHECKS FAILED: reprogram the FPGA"; exit 1; }
+say "binary $BIN $(md5sum $BIN | cut -c1-12) puzzles $FIRST..$((FIRST + N - 1))"
+
+ARGS="--data $RL/data --loadable $RL/rl_lenet_ip2.nvdla --first $FIRST --n $N"
+cfg() {
+  case $1 in
+  serial_faithful)            echo "--mode serial --clear full --xfer allocated" ;;
+  serial_lean)                echo "--mode serial --clear lean --xfer used" ;;
+  serial_delta)               echo "--mode serial --handoff delta" ;;
+  serial_delta_resident)      echo "--mode serial --handoff delta --resident" ;;
+  serial_reasonlink)          echo "--mode serial --handoff reasonlink" ;;
+  serial_reasonlink_resident) echo "--mode serial --handoff reasonlink --resident" ;;
+  serial_faithful_trace)      echo "--mode serial --clear full --xfer allocated --nn trace" ;;
+  double_faithful)            echo "--mode double --clear full --xfer allocated" ;;
+  double_lean)                echo "--mode double --clear lean --xfer used" ;;
+  double_delta)               echo "--mode double --handoff delta" ;;
+  double_delta_resident)      echo "--mode double --handoff delta --resident" ;;
+  double_reasonlink)          echo "--mode double --handoff reasonlink" ;;
+  double_reasonlink_resident) echo "--mode double --handoff reasonlink --resident" ;;
+  *) echo BAD ;;
+  esac
+}
+while read rep name; do
+  [ -z "$name" ] && continue
+  c=$(cfg $name)
+  [ "$c" = BAD ] && { say "unknown config $name"; continue; }
+  f=$OUT/board_${name}_r$rep
+  say "start $rep $name"
+  $BIN $c $ARGS --csv $f.csv > $f.out 2>&1
+  rc=$?
+  say "end $rep $name rc=$rc $(tail -1 $f.out | cut -c1-150)"
+  # Fetch window: torino copies the results off only now, between timed runs
+  # (an SSH login costs this 78 MHz CPU 1-1.5 s; it must not land in a run)
+  sleep ${RL_GAP:-45}
+done < /root/rl_order.txt
+say "BATCH DONE"
