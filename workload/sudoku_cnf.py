@@ -11,6 +11,9 @@ Base formula ("extended" encoding):
   row / column / box: each digit appears at least once, and at most once (pairwise)
 For 9x9: 729 vars, 324 at-least-one clauses + 4 * 81 * 36 = 11,664 binary
 clauses = 11,988 clauses.
+diagonals=True adds X-Sudoku's rule (each digit once on each main diagonal):
+same variables, 18 + 18 * 36 = 666 more clauses. Used as a changed base formula
+in the resident-base boundary study (sataccel_sim/resident_check basechange).
 """
 from itertools import combinations
 from pathlib import Path
@@ -25,7 +28,7 @@ def decode_var(v, n=9):
     return v // (n * n), (v // n) % n, v % n + 1
 
 
-def base_clauses(box=3):
+def base_clauses(box=3, diagonals=False):
     n = box * box
     groups = []
     for r in range(n):
@@ -40,6 +43,9 @@ def base_clauses(box=3):
             for bc in range(box):
                 groups.append([var(br * box + i, bc * box + j, d, n)
                                for i in range(box) for j in range(box)])         # box
+        if diagonals:
+            groups.append([var(i, i, d, n) for i in range(n)])                      # main diagonal
+            groups.append([var(i, n - 1 - i, d, n) for i in range(n)])              # anti-diagonal
     clauses = [list(g) for g in groups]                                             # at least one
     for g in groups:
         clauses.extend([-a, -b] for a, b in combinations(g, 2))                    # at most one
@@ -72,9 +78,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--box", type=int, default=3, help="3 for 9x9, 4 for 16x16")
     ap.add_argument("--out", default=None, help="write the base formula as DIMACS")
+    ap.add_argument("--diagonals", action="store_true", help="X-Sudoku: also each digit once per diagonal")
     args = ap.parse_args()
-    nv, cls = base_clauses(args.box)
+    nv, cls = base_clauses(args.box, args.diagonals)
     print(f"{args.box ** 2}x{args.box ** 2}: {nv} vars, {len(cls)} clauses, "
           f"{sum(map(len, cls))} literal occurrences")
     if args.out:
-        write_dimacs(args.out, nv, cls, f"sudoku base formula, box={args.box}")
+        write_dimacs(args.out, nv, cls, f"sudoku base formula, box={args.box}"
+                     + (", X-Sudoku diagonals" if args.diagonals else ""))

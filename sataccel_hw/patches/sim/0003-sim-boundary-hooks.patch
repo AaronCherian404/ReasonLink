@@ -1,0 +1,26 @@
+diff -ruN a/solver.cpp b/solver.cpp
+--- a/solver.cpp	2026-12-03 12:48:43.440810362 -0500
++++ b/solver.cpp	2026-12-03 12:48:43.453810392 -0500
+@@ -8,6 +8,9 @@
+ // (sataccel_sim/resident_check.cc); not part of the hardware.
+ #ifndef __SYNTHESIS__
+ extern "C" void rl_probe_solver(const void* store, unsigned long bytes, unsigned int flags) __attribute__((weak));
++// Boundary study only (sataccel_sim/resident_check, RL_NO_TAIL_CLEAN=1): skip the
++// tail cleanup to show what it prevents. Not compiled into the hardware.
++extern "C" int rl_test_skip_tail_clean(void) __attribute__((weak));
+ #endif
+ 
+ void sendTime(hls::stream<ap_axiu<64,0,0,0>>& timerValueStream, hls::stream<ap_axiu<1,0,0,0>>& conditionStream, 
+@@ -184,7 +187,11 @@
+         rl_probe_solver(mLitStore, probeBytes, 3);
+     }
+ #endif
+-    if(residentBase){
++    if(residentBase
++#ifndef __SYNTHESIS__
++       && !(rl_test_skip_tail_clean && rl_test_skip_tail_clean())
++#endif
++      ){
+         clean_litStore_tails(mLitStore, mlmd, NUM_LITERALS, LITERAL_PAGE_SIZE);
+     }
+ #ifndef __SYNTHESIS__

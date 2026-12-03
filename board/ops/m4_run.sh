@@ -2,21 +2,24 @@
 # torino: Milestone 4 clean repeated board runs (P3 protocol).
 #   13 configurations x 3 repeats on the held-out puzzles 100-199, in a randomized
 #   order (fixed seed, recorded in ~/m2/m4/order.txt).
-# Flow: program top_rl.bit, boot Linux, push rl_board (with --first) and
-# rl_repeats.sh, start the runs on the board, then watch the UART log only.
+# Flow: program top_rl.bit, boot the 2026-12-03 image (rl_board and rl_repeats.sh
+# inside, NVDLA not loaded at boot), copy the run list, start the runs with the
+# NVDLA driver M4_NVDLA (stock, quiet; rl_repeats.sh loads it), watch the UART only.
 # Results are copied off the board in the 45 s gap after each run (never during
 # one). On a hang (no progress for M4_MAXRUN s): reprogram, reboot and resume
 # with the runs not fetched yet (an NVDLA hang survives a soft reset).
 # Usage (RL_PW = board root password, never stored):
 #   RL_PW=... nohup ~/m2/m4_run.sh > ~/m2/m4/m4_run.out 2>&1 < /dev/null &
 # Progress: tail -f ~/m2/m4/m4.log      Results: ~/m2/m4/results/
-# Optional: M4_KO=<opendla.ko> runs every configuration with that NVDLA driver;
-# M4_TAG=<name> keeps such a set apart (~/m2/m4_<name>/).
+# M4_NVDLA=<driver> (default stock); M4_TAG=<name> keeps a set apart (~/m2/m4_<name>/);
+# M4_PUSH=1 also copies rl_board and rl_repeats.sh (when they changed after the image).
+# RL_IMAGE=<dir> (default ~/m2/image_20261203; the 11-05 backup loads the stock driver at boot).
 set -u
 M=~/m2/m4${M4_TAG:+_$M4_TAG}
 mkdir -p $M/results
 . ~/esp/socs/reasonlink-vcu118/fpga-script.sh || exit 1
-B=${RL_BACKUP:-$HOME/m2/backup_reasonlink_20261105}
+B=${RL_IMAGE:-$HOME/m2/image_20261203}
+NVDLA=${M4_NVDLA:-stock}
 BIN=${M4_BIN:-$HOME/m2/rl_build/board/build/rl_board}
 SEED=${M4_SEED:-20261202}
 REPS=${M4_REPS:-3}
@@ -67,15 +70,14 @@ for attempt in 1 2 3 4; do
   # a refused login would otherwise look like a hang and loop through reboots
   timeout 60 ~/m2/bssh.sh "echo login-ok" 2>&1 | grep -q login-ok \
     || { log "BOARD LOGIN FAILED: check RL_PW (board root password)"; exit 1; }
-  timeout 300 ~/m2/board_put_bin.sh $BIN /root/rl_board_m4 >> $L 2>&1
-  if [ -n "${M4_KO:-}" ]; then
-    timeout 600 ~/m2/board_put_bin.sh $M4_KO /root/opendla_m4.ko >> $L 2>&1 || { log "DRIVER COPY FAILED"; exit 1; }
+  if [ "${M4_PUSH:-0}" = 1 ]; then
+    timeout 300 ~/m2/board_put_bin.sh $BIN /root/rl_board_m4 >> $L 2>&1
+    timeout 60 ~/m2/board_put.sh ~/m2/rl_repeats.sh /root/rl_repeats.sh >> $L 2>&1
   fi
-  timeout 60 ~/m2/board_put.sh ~/m2/rl_repeats.sh /root/rl_repeats.sh >> $L 2>&1
   timeout 60 ~/m2/board_put.sh $M/remaining.txt /root/rl_order.txt >> $L 2>&1
   off=$(wc -c < $U)
-  timeout 60 ~/m2/bssh.sh "chmod +x /root/rl_board_m4; nohup sh /root/rl_repeats.sh > /root/rl_repeats.out 2>&1 < /dev/null & sleep 1; echo started" >> $L 2>&1
-  log "runs started; watching the UART (no SSH to the board except in the gaps)"
+  timeout 60 ~/m2/bssh.sh "chmod +x /root/rl_board_m4; RL_NVDLA=$NVDLA nohup sh /root/rl_repeats.sh > /root/rl_repeats.out 2>&1 < /dev/null & sleep 1; echo started" >> $L 2>&1
+  log "runs started (NVDLA driver $NVDLA); watching the UART (no SSH to the board except in the gaps)"
   last=$(date +%s); seen=0; new=""
   while true; do
     sleep 5

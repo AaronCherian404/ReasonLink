@@ -16,11 +16,16 @@ mkdir -p $OUT
 dmesg -n 1
 kill $(pidof klogd) 2>/dev/null
 say() { echo "RLREP $(cut -d' ' -f1 /proc/uptime) $*" | tee -a /root/rl_repeats.log > /dev/console; }
-# Optional NVDLA driver for these runs (pushed by m4_run.sh when M4_KO is set)
-if [ -f /root/opendla_m4.ko ]; then
-  rmmod opendla && insmod /root/opendla_m4.ko || { say "CHECKS FAILED: driver swap"; exit 1; }
+# NVDLA driver: the 2026-12-03 image does not load it at boot, because a reloaded
+# opendla never binds the device again (rmmod + insmod, even of the stock driver,
+# leaves no /dev/dri). Load the variant RL_NVDLA (stock, quiet, prof_q, prof_v) once.
+NV=${RL_NVDLA:-stock}
+if grep -q "^opendla " /proc/modules; then
+  NV="preloaded"   # an image that loads opendla at boot (the 11-05 one): stock
+elif ! insmod /opt/nvdla/opendla_$NV.ko || [ ! -e /dev/dri ]; then
+  say "CHECKS FAILED: cannot load NVDLA driver $NV"; exit 1
 fi
-say "nvdla driver $([ -f /root/opendla_m4.ko ] && md5sum /root/opendla_m4.ko | cut -c1-12 || echo stock)"
+say "nvdla driver $NV $(md5sum /opt/nvdla/opendla_$NV.ko 2>/dev/null | cut -c1-12)"
 
 # Bring-up checks (as rl_batch.sh): stop if either accelerator is unhealthy
 irqs() { awk '/sataccel/ {print $2}' /proc/interrupts; }

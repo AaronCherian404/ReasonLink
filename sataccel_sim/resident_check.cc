@@ -21,6 +21,20 @@
 //
 //   resident_check sudoku <data/sudoku> [N]
 //   resident_check cnf <K> <seed> <file.cnf> ...   K random fixed-decision sets per formula
+//
+// Boundary study (2026-12-03; kernels from `prepare_src.sh sim` for the hook):
+//   RL_NO_TAIL_CLEAN=1   resident runs skip the literal-list tail cleanup
+//                        (patches/sim/0003), to show what stale learned state does
+//   RL_SOLVE_TIMEOUT=s   per-solve timeout (default 600 s); a timeout ends the run
+//   resident_check basechange <guard 0|1> <block> <N> <data/sudoku> <other.cnf>
+//       The base formula changes between solves: blocks of <block> puzzles
+//       alternate between data/sudoku/base.cnf and <other.cnf> (same 729
+//       variables, e.g. X-Sudoku: workload/sudoku_cnf.py --diagonals), with the
+//       first N puzzles' predicted givens as fixed decisions. guard 0 sets
+//       residentBase on every solve after the first (a driver that ignores which
+//       base is on chip); guard 1 sets it only when the previous solve used the
+//       same base formula, i.e. a base change forces a full copy-in. Every solve
+//       is compared with a fresh solve of the same instance.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -79,6 +93,10 @@ extern "C" void rl_probe_csh(const void *p, unsigned long n, unsigned flags)
     probe((flags & 2) ? 2 : 1, p, n, flags & 1);
 }
 
+// Boundary study hook (patches/sim/0003): nonzero = skip the tail cleanup
+static const bool g_skip_tail_clean = std::getenv("RL_NO_TAIL_CLEAN") != nullptr;
+extern "C" int rl_test_skip_tail_clean(void) { return g_skip_tail_clean; }
+
 // ---- instances ----
 namespace {
 struct Outcome {
@@ -117,9 +135,12 @@ bool solve(Workload &w, size_t k, unsigned resident, Outcome *o)
     set_instance(w, k);
     o->model.assign(w.img.num_vars, 0);
     rl_sataccel_result r;
-    int st = rl_sataccel_solve_image_ex(&w.img, o->model.data(), 600.0, resident, &r);
+    static const double timeout = std::getenv("RL_SOLVE_TIMEOUT") ? std::atof(std::getenv("RL_SOLVE_TIMEOUT")) : 600.0;
+    int st = rl_sataccel_solve_image_ex(&w.img, o->model.data(), timeout, resident, &r);
     if (st == -2) {
-        std::fprintf(stderr, "%s instance %zu: timeout\n", w.name.c_str(), k);
+        std::printf("%s instance %zu (resident %u): TIMEOUT after %.0f s; stopping (kernel threads cannot be reclaimed)\n",
+                    w.name.c_str(), k, resident, timeout);
+        std::fflush(stdout);
         std::exit(3);   // kernel threads cannot be reclaimed
     }
     o->status = st;
@@ -164,8 +185,21 @@ void run(Workload &w)
     unsigned errs = 0, same = 0, bad = 0;
     for (size_t k = 0; k < n; k++)
         if (!solve(w, k, 0, &fresh[k])) errs++;
-    for (size_t k = 0; k < n; k++)
+    static const bool progress = std::getenv("RL_PROGRESS") != nullptr;
+    for (size_t k = 0; k < n; k++) {
+        if (progress && k) {   // which resident solve a hang happens in, and how many before it had stale tails
+            std::printf("  resident solve %zu of %s (stale tails in %lu earlier resident solves)\n", k,
+                        w.name.c_str(), g_dirty_runs);
+            std::fflush(stdout);
+        }
         if (!solve(w, k, k == 0 ? 0 : 1, &res[k])) errs++;
+        if (progress && !(fresh[k] == res[k])) {
+            std::printf("  resident solve %zu differs from fresh: status %d/%d, decisions %u/%u%s\n", k, res[k].status,
+                        fresh[k].status, res[k].decisions, fresh[k].decisions,
+                        model_ok(w, k, res[k]) ? "" : ", INVALID MODEL");
+            std::fflush(stdout);
+        }
+    }
     unsigned long confl = 0;
     unsigned sat = 0;
     for (size_t k = 0; k < n; k++) {
@@ -219,9 +253,80 @@ void print_probes()
                 g_dirty_runs, g_resident_runs_probed, g_dirty_bytes);
 }
 
+// The first n puzzles' predicted givens (argmax of the trace's logits) as sorted literals
+std::vector<std::vector<int32_t>> sudoku_fixed(const rl_trace &tr, uint32_t n)
+{
+    std::vector<std::vector<int32_t>> f;
+    for (uint32_t k = 0; k < n; k++) {
+        int32_t units[RL_CELLS];
+        uint32_t u = rl_argmax_units(&tr, k, units);
+        std::vector<int32_t> d(units, units + u);
+        std::sort(d.begin(), d.end());
+        d.erase(std::unique(d.begin(), d.end()), d.end());
+        f.push_back(d);
+    }
+    return f;
+}
+
+// Base formula changes between solves (see the header). Returns 0 when every
+// solve equals its fresh counterpart.
+int basechange(bool guard, uint32_t block, Workload *w[2])
+{
+    const size_t n = w[0]->fixed.size();
+    std::vector<Outcome> fresh[2];
+    for (int b = 0; b < 2; b++) {
+        fresh[b].resize(n);
+        unsigned sat = 0;
+        for (size_t k = 0; k < n; k++) {
+            if (!solve(*w[b], k, 0, &fresh[b][k])) std::printf("  %s %zu: fresh solve error\n", w[b]->name.c_str(), k);
+            sat += fresh[b][k].status == 1;
+        }
+        std::printf("fresh %-26s %zu instances: SAT %u UNSAT %zu\n", w[b]->name.c_str(), n, sat, n - sat);
+    }
+    std::fflush(stdout);
+    // Sequence: blocks of `block` instances, alternating base formulas
+    unsigned calls = 0, resident_calls = 0, same = 0, status_flips = 0, bad_models = 0, after_change = 0,
+             after_change_wrong = 0;
+    int loaded = -1;
+    size_t next[2] = {0, 0};
+    for (size_t i = 0; i < 2 * n; i++) {
+        int b = (int)((i / block) % 2);
+        if (next[b] >= n) b ^= 1;
+        size_t k = next[b]++;
+        unsigned resident = loaded < 0 ? 0 : guard ? (loaded == b) : 1;
+        bool changed = loaded >= 0 && loaded != b;
+        Outcome o;
+        if (!solve(*w[b], k, resident, &o)) std::printf("  %s %zu: solve error\n", w[b]->name.c_str(), k);
+        loaded = b;
+        calls++;
+        resident_calls += resident;
+        bool eq = o == fresh[b][k];
+        same += eq;
+        status_flips += o.status != fresh[b][k].status;
+        bad_models += !model_ok(*w[b], k, o);
+        if (changed) {
+            after_change++;
+            after_change_wrong += !eq;
+        }
+        if (!eq)
+            std::printf("  call %zu: %s instance %zu, resident %u%s: differs from fresh (status %d/%d, decisions %u/%u)%s\n",
+                        i, w[b]->name.c_str(), k, resident, changed ? " right after a base change" : "", o.status,
+                        fresh[b][k].status, o.decisions, fresh[b][k].decisions,
+                        model_ok(*w[b], k, o) ? "" : "  WRONG MODEL");
+    }
+    std::printf("basechange guard=%d block=%u: %u solves (%u resident), == fresh %u/%u, SAT/UNSAT flips %u, "
+                "invalid models %u; first solve after a base change: %u, wrong %u\n",
+                guard, block, calls, resident_calls, same, calls, status_flips, bad_models, after_change,
+                after_change_wrong);
+    return same == calls && bad_models == 0 ? 0 : 1;
+}
+
 int usage(const char *a0)
 {
-    std::fprintf(stderr, "usage: %s sudoku <data/sudoku> [N]\n       %s cnf <K> <seed> <file.cnf>...\n", a0, a0);
+    std::fprintf(stderr,
+                 "usage: %s sudoku <data/sudoku> [N]\n       %s cnf <K> <seed> <file.cnf>...\n"
+                 "       %s basechange <guard 0|1> <block> <N> <data/sudoku> <other.cnf>\n",
+                 a0, a0, a0);
     return 2;
 }
 }  // namespace
@@ -245,16 +350,37 @@ int main(int argc, char **argv)
             std::fprintf(stderr, "base formula has %u decisions; expected 0\n", w.img.decision_count);
             return 2;
         }
-        for (uint32_t k = 0; k < n; k++) {
-            int32_t units[RL_CELLS];
-            uint32_t u = rl_argmax_units(&tr, k, units);
-            std::vector<int32_t> d(units, units + u);
-            std::sort(d.begin(), d.end());
-            d.erase(std::unique(d.begin(), d.end()), d.end());
-            w.fixed.push_back(d);
-        }
+        w.fixed = sudoku_fixed(tr, n);
         w.cnf = &base;
         run(w);
+    } else if (mode == "basechange") {
+        if (argc < 7) return usage(argv[0]);
+        bool guard = std::atoi(argv[2]) != 0;
+        uint32_t block = (uint32_t)std::max(1, std::atoi(argv[3]));
+        uint32_t n = (uint32_t)std::atoi(argv[4]);
+        char p[4096];
+        static rl_cnf cnf[2];
+        rl_trace tr;
+        std::snprintf(p, sizeof p, "%s/base.cnf", argv[5]);
+        if (rl_cnf_read_dimacs(&cnf[0], p) || rl_cnf_read_dimacs(&cnf[1], argv[6])) return 2;
+        std::snprintf(p, sizeof p, "%s/trace.bin", argv[5]);
+        if (rl_trace_read(&tr, p)) return 2;
+        if (cnf[0].num_vars != cnf[1].num_vars) {
+            std::fprintf(stderr, "the two base formulas must have the same variables\n");
+            return 2;
+        }
+        static Workload ws[2];
+        const char *slash = std::strrchr(argv[6], '/');
+        if (!make_workload(ws[0], cnf[0], "base.cnf") || !make_workload(ws[1], cnf[1], slash ? slash + 1 : argv[6]))
+            return 2;
+        Workload *w[2] = {&ws[0], &ws[1]};
+        for (int b = 0; b < 2; b++) {
+            ws[b].fixed = sudoku_fixed(tr, std::min(n, tr.num_puzzles));
+            ws[b].cnf = &cnf[b];
+        }
+        int rc = basechange(guard, block, w);
+        print_probes();
+        return rc;
     } else if (mode == "cnf") {
         if (argc < 5) return usage(argv[0]);
         int K = std::atoi(argv[2]);
