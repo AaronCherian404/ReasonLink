@@ -9,9 +9,26 @@
 #include <cstring>
 #include <vector>
 
+#include <cstdlib>
+
 #include "nvdla/IRuntime.h"
 
+// RL_NVPROF=1: split each classify into input quantization and the runtime's
+// submit() (ioctl + driver + NVDLA), summed and printed at close (2026-12-03).
+static inline uint64_t rl_cyc()
+{
+#if defined(__riscv)
+    uint64_t c;
+    __asm__ __volatile__("rdcycle %0" : "=r"(c));
+    return c;
+#else
+    return 0;
+#endif
+}
+
 struct rl_nvdla {
+    bool prof = false;
+    uint64_t n_cls = 0, cyc_quant = 0, cyc_submit = 0, cyc_out = 0;
     nvdla::IRuntime *rt = nullptr;
     std::vector<NvU8> loadable;
     nvdla::IRuntime::NvDlaTensor in{}, out{};
@@ -74,17 +91,27 @@ extern "C" rl_nvdla *rl_nvdla_open(const char *path, int instance)
         return nullptr;
     }
     memset(n->in_buf, 0, n->in.bufferSize);
+    n->prof = getenv("RL_NVPROF") != nullptr;
     return n;
 }
 
 extern "C" int rl_nvdla_classify(rl_nvdla *n, const uint8_t *px, int8_t *out)
 {
+    uint64_t t0 = n->prof ? rl_cyc() : 0;
     for (unsigned h = 0; h < 28; h++)
         for (unsigned w = 0; w < 28; w++)
             n->in_buf[offset(n->in, w, h, 0)] =
                 (NvU8)(NvS8)std::floor(px[28 * h + w] * 127.0 / 255.0 + 0.5);
+    uint64_t t1 = n->prof ? rl_cyc() : 0;
     if (!n->rt->submit()) return -1;
+    uint64_t t2 = n->prof ? rl_cyc() : 0;
     for (unsigned c = 0; c < 10; c++) out[c] = (int8_t)n->out_buf[offset(n->out, 0, 0, c)];
+    if (n->prof) {
+        n->n_cls++;
+        n->cyc_quant += t1 - t0;
+        n->cyc_submit += t2 - t1;
+        n->cyc_out += rl_cyc() - t2;
+    }
     return 0;
 }
 
@@ -108,6 +135,10 @@ extern "C" void rl_nvdla_describe(rl_nvdla *n)
 extern "C" void rl_nvdla_close(rl_nvdla *n)
 {
     if (!n) return;
+    if (n->prof && n->n_cls)
+        fprintf(stderr, "NVPROF_UMD cells=%llu quant=%llu submit=%llu out=%llu (cycles per cell)\n",
+                (unsigned long long)n->n_cls, (unsigned long long)(n->cyc_quant / n->n_cls),
+                (unsigned long long)(n->cyc_submit / n->n_cls), (unsigned long long)(n->cyc_out / n->n_cls));
     if (n->rt) {
         if (n->in_h) n->rt->freeSystemMemory(n->in_h, n->in.bufferSize);
         if (n->out_h) n->rt->freeSystemMemory(n->out_h, n->out.bufferSize);

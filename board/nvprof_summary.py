@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
-"""Summarize the NVDLA driver profile (board/ops/rl_nvprof.sh, 2026-11-24).
+"""Summarize the NVDLA time breakdown (board/ops/rl_nvprof.sh; 2026-11-24, extended 2026-12-03).
 
 Usage: python3 board/nvprof_summary.py DIR [DIR_OLD]
-  DIR      folder with nvprof_*.csv from the board
-  DIR_OLD  optional: results/p2/board/csv, to compare against the 11-05 runs on the
-           same puzzles (the first N of board_serial_*.csv)
-Prints per-cell NVDLA time, wall time per puzzle, and stage medians per run.
-Every run is also checked against its 11-05 counterpart: SAT flag, grid, decisions.
+  DIR      results/nvprof from the board: <run>.csv, <run>.out (NVPROF_UMD line),
+           <run>.kmd (the driver's per-task NVPROF lines)
+  DIR_OLD  optional: results/p2/board/csv, to check answers against the 11-05 runs
+           on the same puzzles (board_serial_*.csv)
+Per run: wall time per puzzle, NVDLA time per cell, stage medians, handoff share,
+the user-side split of a classify (quantize / submit / output read) and the
+driver's median per-task split (initial programming, waiting for NVDLA, event
+processing, ISR, logging, register and descriptor access), in ms at 78 MHz.
 """
-import csv, os, statistics, sys
+import csv, os, re, statistics, sys
+
+RUNS = ['stock_delta', 'prof_v_single', 'prof_v_delta', 'prof_q_single', 'prof_q_delta',
+        'quiet_delta', 'quiet_reasonlink', 'quiet_faithful']
+OLD = {'delta': 'board_serial_delta.csv', 'reasonlink': 'board_serial_reasonlink.csv',
+       'faithful': 'board_serial_faithful.csv'}
+KMD = ['tot', 'exec', 'wait', 'proc', 'isr', 'log', 'reg', 'data']
+MHZ = 78.125   # Ariane clock; the CSVs carry their own cycles_per_us
 
 
 def load(path):
@@ -28,17 +38,10 @@ def summary(meta, rows):
         (int(r['argmax_cyc']) + int(r['image_cyc']) + int(r['xfer_cyc'])) /
         (int(r['nn_cyc']) + int(r['argmax_cyc']) + int(r['image_cyc']) + int(r['xfer_cyc'])
          + int(r['sync_cyc'])) for r in rows)
-    return {
-        'n': len(rows),
-        'wall_s_per_puzzle': ms(int(meta['wall_cycles'])) / 1000 / len(rows),
-        'nn_ms_per_cell_median': ms(statistics.median(per_cell)),
-        'nn_ms_per_cell_min': ms(min(per_cell)),
-        'nn_ms_per_cell_max': ms(max(per_cell)),
-        'image_ms': ms(med('image_cyc')), 'xfer_ms': ms(med('xfer_cyc')),
-        'sat_ms': ms(med('sat_cyc')),
-        'handoff_share_median': handoff,
-        'nn_mismatch_cells': sum(int(r['nn_mismatch']) for r in rows),
-    }
+    return (f"wall {ms(int(meta['wall_cycles'])) / 1000 / len(rows):.3f} s/puzzle | NVDLA/cell "
+            f"{ms(statistics.median(per_cell)):.2f} ms [{ms(min(per_cell)):.2f}-{ms(max(per_cell)):.2f}] | "
+            f"image {ms(med('image_cyc')):.1f} xfer {ms(med('xfer_cyc')):.2f} sat {ms(med('sat_cyc')):.2f} ms | "
+            f"handoff {100 * handoff:.2f}%")
 
 
 def same_answers(a, b):
@@ -47,23 +50,46 @@ def same_answers(a, b):
     return sum(1 for r in a if bm.get(r['puzzle']) == key(r)), len(a)
 
 
-OLD = {'verbose_delta': 'board_serial_delta.csv', 'quiet_delta': 'board_serial_delta.csv',
-       'quiet_reasonlink': 'board_serial_reasonlink.csv', 'quiet_faithful': 'board_serial_faithful.csv'}
+def kmd(path):
+    rows = []
+    for line in open(path, errors='replace'):
+        if 'NVPROF tot=' in line:
+            rows.append({k: int(v) for k, v in re.findall(r'(\w+)=(\d+)', line.split('NVPROF', 1)[1])})
+    if not rows:
+        return None
+    m = {k: statistics.median(r[k] for r in rows) for k in rows[0]}
+    ms = lambda c: c / MHZ / 1000.0
+    return (f"  driver, median of {len(rows)} tasks (ms): " +
+            ' '.join(f"{k} {ms(m[k]):.2f}" for k in KMD) +
+            f" | per task: {m['nirq']:.0f} irq, {m['nwake']:.0f} wakes, {m['nlog']:.0f} log calls, "
+            f"{m['nreg']:.0f} reg ops ({m['reg'] / max(m['nreg'], 1):.0f} cyc each), "
+            f"{m['ndata']:.0f} descriptor ops")
+
 
 d = sys.argv[1]
 old = sys.argv[2] if len(sys.argv) > 2 else None
-for name in ['verbose_delta', 'quiet_delta', 'quiet_reasonlink', 'quiet_faithful']:
-    p = os.path.join(d, f'nvprof_{name}.csv')
-    if not os.path.exists(p):
-        print(f'{name}: missing'); continue
-    meta, rows = load(p)
-    s = summary(meta, rows)
-    line = (f"{name:17s} n={s['n']:3d} wall {s['wall_s_per_puzzle']:.3f} s/puzzle | NVDLA/cell median "
-            f"{s['nn_ms_per_cell_median']:.2f} ms [{s['nn_ms_per_cell_min']:.2f}-{s['nn_ms_per_cell_max']:.2f}] | "
-            f"image {s['image_ms']:.1f} xfer {s['xfer_ms']:.2f} sat {s['sat_ms']:.2f} ms | "
-            f"handoff share {100 * s['handoff_share_median']:.2f}% | nn_mismatch cells {s['nn_mismatch_cells']}")
-    if old:
-        _, orows = load(os.path.join(old, OLD[name]))
-        ok, n = same_answers(rows, orows)
-        line += f' | answers = 11-05 run: {ok}/{n}'
-    print(line)
+for name in RUNS:
+    p = os.path.join(d, f'{name}.csv')
+    if os.path.exists(p):
+        meta, rows = load(p)
+        line = f"{name:17s} n={len(rows):3d} " + summary(meta, rows)
+        if old:
+            _, orows = load(os.path.join(old, OLD[name.split('_')[-1]]))
+            ok, n = same_answers(rows, orows)
+            line += f' | answers = 11-05: {ok}/{n}'
+        print(line)
+    elif not name.endswith('single'):
+        print(f'{name}: missing')
+        continue
+    else:
+        print(f'{name}')
+    out = os.path.join(d, f'{name}.out')
+    if os.path.exists(out):
+        for l in open(out, errors='replace'):
+            m = re.search(r'NVPROF_UMD cells=(\d+) quant=(\d+) submit=(\d+) out=(\d+)', l)
+            if m:
+                q, s, o = (int(x) / MHZ / 1000 for x in m.groups()[1:])
+                print(f"  user side per cell (ms): quantize {q:.2f} submit {s:.2f} output {o:.3f}")
+    k = os.path.join(d, f'{name}.kmd')
+    if os.path.exists(k):
+        print(kmd(k) or '  driver: no NVPROF lines')

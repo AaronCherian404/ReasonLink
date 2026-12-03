@@ -5,6 +5,28 @@ Running record of what is built, what was decided, and what is blocked. Update a
 **Current target:** Milestone 4 (Dec 7): main results with repeats, ablations, a boundary case (plan fixed in the P3 report). P1, P2 and P3 are done.
 **Branch:** `main` only (`p2` was merged and deleted on 2026-11-24), pushed to `github.com/AaronCherian404/ReasonLink` (public). torino uses a clone at `~/ReasonLink` (still on the old `p2` branch with local changes; switch it to `main`); ESP at `~/esp` (tag 2026.1.0).
 
+## Update 2026-12-03: ESPLink back; board login refused; NVDLA time breakdown prepared
+
+- **ESPLink works again** (lab fix). `top_rl.bit` programmed (startup HIGH), then `esplink --reset` rc=0 (it had timed out on every try from 11-24 to 12-02).
+- **M4 rerun not started: the board's root login is refused.** The 11:19 launch of `m4_run.sh` booted Linux three times (11:22, 11:45, 12:09), but every SSH login got `Permission denied`; with no `RLREP` lines the launcher took it for a hang and reprogrammed every 20 min. Relaunched at 12:16 with a second password: refused too (12:19:44). The gateway reaches our board: its dropbear logs one connection per attempt on our UART (uptime 83 s and 173.9 s, matching the launcher's check and a manual try). So the password itself is wrong; nothing was timed, `~/m2/m4/results/` is empty, `order.txt` (seed 20261202) is kept. Needs the board image's real root password.
+- **Launcher fixes** (`board/ops/`): `m4_run.sh` checks the login right after boot and stops (`BOARD LOGIN FAILED`) instead of looping, and holds a lock against a second copy (d0c9121). `bssh.sh` can pass stdin (`BSSH_STDIN=1`), so `board_put_bin.sh` copies a file in one login (it used one login per 8 KB chunk; falls back to chunks if the md5 differs). `m4_run.sh` takes `M4_KO=<driver>` (the board script swaps NVDLA's driver before its checks) and `M4_TAG=<name>` (results in `~/m2/m4_<name>/`), so the main runs can use another driver.
+- **NVDLA: where 79 ms per cell could go (code and loadable, no board yet).** LeNet on nv_small should take a few ms; the software path explains only part of the rest:
+
+  | Per-cell cost | Size | Evidence |
+  |---|---|---|
+  | UMD `submit()` reloads the memory entry holding `dep_graph` | 360 B copy: negligible | loadable dump: 11 memory entries; weights (433 KB, entry 1) are loaded once at `load()` |
+  | KMD descriptor reads/writes (`dla_data_read/write`) | cheap: `vmap` returns the buffer's existing kernel address | `nvdla_gem.c` |
+  | KMD logging (`VERBOSE=1`, ~470 `vprintk` per task) | est. 5-15 ms | per-descriptor dumps are compiled out (`DEBUG_NETWORK_DATA 0`); the scheduler's own messages remain |
+  | Input quantization (784 pixels, `floor` in double) | est. ~1 ms | `board/rl_nvdla.cpp` |
+  | NVDLA hardware (2.3 M MACs, 433 KB weights per task) | est. 2-5 ms | nv_small, 64 MAC/cycle, 78 MHz, no SRAM |
+
+  These add up to roughly 10-20 ms, so most of the 79 ms is still unexplained: measure it instead of guessing.
+- **Breakdown instrumentation (built, waiting for the board):**
+  - Driver: `board/ops/nvdla_prof_patch.py` adds per-task cycle counters to a copy of the driver; one `NVPROF` line per task in `dmesg` (total, initial programming, waiting for NVDLA, event processing, ISR, logging, register and descriptor access, with counts). The SoC folder's kernel build tree is gone (the folder now belongs to another project), so modules are built against a private tree: `make O=~/m2/linux-build ARCH=riscv CROSS_COMPILE=riscv64-unknown-linux-gnu- ariane_defconfig modules_prepare` in `~/esp/soft/ariane/linux` (release 5.1.0-gb842fcc58, same vermagic as the board). Modules: `~/m2/nvdla_prof/verbose/.../opendla.ko` (1aac325a), `~/m2/nvdla_prof/quiet/.../opendla.ko` (d9e1d37f), quiet driver without counters (9747ba5e).
+  - User side: `rl_board` with `RL_NVPROF=1` prints the per-cell split of a classify (quantize, `submit()`, output read). Build `~/m2/rl_build/board/build/rl_board` md5 473c22c9; without `RL_NVPROF` it behaves as 5446ae56 (kept at `~/m2/m4/rl_board_5446ae56`).
+  - Board script `board/ops/rl_nvprof.sh` (puzzles 0-19): stock driver; counters + `VERBOSE=1` (10 isolated tasks, then 20 puzzles); counters + `VERBOSE=0` (same); quiet driver on delta, ReasonLink and faithful. Progress on the console (`RLNV` lines); one login at the end fetches everything. torino side: `board/ops/nvprof_run.sh` (about 25 min with boot). Summary: `python3 board/nvprof_summary.py <results> results/p2/board/csv`.
+- **Next:** with the right password: `nvprof_run.sh`, then decide the driver for the main runs (if the quiet driver is much faster: `M4_KO=` it, stock runs become the slow-producer point of A4), then `m4_run.sh` (about 4-5 h). Meanwhile, off the board: boundary study, A5 push-window sweep in RTL, A1 matched CPU controls.
+
 ## Update 2026-11-24: P3 report, NVDLA driver finding
 
 - **P3 report** (`Project Updates/P3 Evaluation Plan/neural-symbolic-p3.tex`, course P3 template, 2 pages): fixed evaluation (workload, held-out puzzles 100-199 and SAT-Accel's benchmark CNFs, baselines B1 faithful / B2 lean / B3 CPU delta, quality + systems metrics, 3 randomized repeats without SSH), initial board results (H1 and H2 hold; CPU and hardware deltas tie), ablations A1-A5, boundary case (stale state under base reuse), Milestone 4 plan. Result figure generated from `results/p2/board/csv/board_summary.json` by `figures/generate-p3-figures.py`; pipeline diagram from the midterm slides. No midterm or P2 feedback was received.

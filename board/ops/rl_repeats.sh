@@ -16,6 +16,11 @@ mkdir -p $OUT
 dmesg -n 1
 kill $(pidof klogd) 2>/dev/null
 say() { echo "RLREP $(cut -d' ' -f1 /proc/uptime) $*" | tee -a /root/rl_repeats.log > /dev/console; }
+# Optional NVDLA driver for these runs (pushed by m4_run.sh when M4_KO is set)
+if [ -f /root/opendla_m4.ko ]; then
+  rmmod opendla && insmod /root/opendla_m4.ko || { say "CHECKS FAILED: driver swap"; exit 1; }
+fi
+say "nvdla driver $([ -f /root/opendla_m4.ko ] && md5sum /root/opendla_m4.ko | cut -c1-12 || echo stock)"
 
 # Bring-up checks (as rl_batch.sh): stop if either accelerator is unhealthy
 irqs() { awk '/sataccel/ {print $2}' /proc/interrupts; }

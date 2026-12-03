@@ -10,8 +10,10 @@
 # Usage (RL_PW = board root password, never stored):
 #   RL_PW=... nohup ~/m2/m4_run.sh > ~/m2/m4/m4_run.out 2>&1 < /dev/null &
 # Progress: tail -f ~/m2/m4/m4.log      Results: ~/m2/m4/results/
+# Optional: M4_KO=<opendla.ko> runs every configuration with that NVDLA driver;
+# M4_TAG=<name> keeps such a set apart (~/m2/m4_<name>/).
 set -u
-M=~/m2/m4
+M=~/m2/m4${M4_TAG:+_$M4_TAG}
 mkdir -p $M/results
 . ~/esp/socs/reasonlink-vcu118/fpga-script.sh || exit 1
 B=${RL_BACKUP:-$HOME/m2/backup_reasonlink_20261105}
@@ -66,6 +68,9 @@ for attempt in 1 2 3 4; do
   timeout 60 ~/m2/bssh.sh "echo login-ok" 2>&1 | grep -q login-ok \
     || { log "BOARD LOGIN FAILED: check RL_PW (board root password)"; exit 1; }
   timeout 300 ~/m2/board_put_bin.sh $BIN /root/rl_board_m4 >> $L 2>&1
+  if [ -n "${M4_KO:-}" ]; then
+    timeout 600 ~/m2/board_put_bin.sh $M4_KO /root/opendla_m4.ko >> $L 2>&1 || { log "DRIVER COPY FAILED"; exit 1; }
+  fi
   timeout 60 ~/m2/board_put.sh ~/m2/rl_repeats.sh /root/rl_repeats.sh >> $L 2>&1
   timeout 60 ~/m2/board_put.sh $M/remaining.txt /root/rl_order.txt >> $L 2>&1
   off=$(wc -c < $U)
