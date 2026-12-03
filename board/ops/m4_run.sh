@@ -23,6 +23,8 @@ U=~/m2/uart_live.log
 L=$M/m4.log
 log() { echo "$(date '+%F %T') $*" | tee -a $L; }
 [ -n "${RL_PW:-}" ] || { echo "RL_PW (board root password) not set"; exit 1; }
+exec 9> $M/.lock
+flock -n 9 || { echo "another m4_run.sh is already running"; exit 1; }
 CONFIGS="serial_faithful serial_lean serial_delta serial_delta_resident serial_reasonlink serial_reasonlink_resident serial_faithful_trace double_faithful double_lean double_delta double_delta_resident double_reasonlink double_reasonlink_resident"
 
 if [ ! -s $M/order.txt ]; then   # randomized within each repeat; recorded once
@@ -60,6 +62,9 @@ for attempt in 1 2 3 4; do
   RL_BACKUP=$B ~/m2/boot_retry.sh || { log "BOOT FAILED (~/m2/boot_retry.log)"; exit 1; }
   log "Linux up"
   sleep 15
+  # a refused login would otherwise look like a hang and loop through reboots
+  timeout 60 ~/m2/bssh.sh "echo login-ok" 2>&1 | grep -q login-ok \
+    || { log "BOARD LOGIN FAILED: check RL_PW (board root password)"; exit 1; }
   timeout 300 ~/m2/board_put_bin.sh $BIN /root/rl_board_m4 >> $L 2>&1
   timeout 60 ~/m2/board_put.sh ~/m2/rl_repeats.sh /root/rl_repeats.sh >> $L 2>&1
   timeout 60 ~/m2/board_put.sh $M/remaining.txt /root/rl_order.txt >> $L 2>&1
