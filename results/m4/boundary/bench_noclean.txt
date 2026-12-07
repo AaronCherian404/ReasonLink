@@ -1,0 +1,6 @@
+# resident_check RL_NO_TAIL_CLEAN=1 RL_SOLVE_TIMEOUT=120 /home/amc2535/m2/rl_build/sataccel_sim/build_bnd/resident_check cnf 12 1 /home/amc2535/m2/boundary/quinn.dimacs /home/amc2535/m2/boundary/aim50.dimacs /home/amc2535/m2/boundary/nqueens_4.dimacs /home/amc2535/m2/boundary/nqueens_8.dimacs /home/amc2535/m2/boundary/4blocks.dimacs /home/amc2535/m2/boundary/aalto.dimacs /home/amc2535/m2/boundary/sudoku_4_2_2.dimacs /home/amc2535/m2/boundary/sudoku_6_2_3.dimacs /home/amc2535/m2/boundary/bmc-ibm-2.dimacs /home/amc2535/m2/boundary/bmc-ibm-5.dimacs /home/amc2535/m2/boundary/aalto_2.dimacs /home/amc2535/m2/boundary/nqueens_3.dimacs /home/amc2535/m2/boundary/dubois20.dimacs /home/amc2535/m2/boundary/qg6-10.dimacs /home/amc2535/m2/boundary/hole7_unsat.cnf /home/amc2535/m2/boundary/aim-200-1_6-no-1.cnf
+quinn.dimacs                 instances   12  SAT    8 UNSAT    4  conflicts       4  resident == fresh   12/12  errors 0
+hls::stream 'messageStream': read blocked for 30 s (deadlock?)
+hls::stream 'clauseStoreInputStream1': read blocked for 30 s (deadlock?)
+Command terminated by signal 6
+real 32.61 s

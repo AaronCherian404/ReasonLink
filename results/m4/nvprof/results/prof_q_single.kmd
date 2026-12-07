@@ -1,0 +1,10 @@
+[   95.633852] NVPROF tot=1676509 exec=451225 wait=806264 proc=408421 isr=21294 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=30166 ndata=41 data=223385
+[   98.104009] NVPROF tot=1679797 exec=456435 wait=815799 proc=404464 isr=21477 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=30021 ndata=41 data=222301
+[  100.564160] NVPROF tot=1675415 exec=461852 wait=803226 proc=407381 isr=21337 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=30148 ndata=41 data=223626
+[  103.045315] NVPROF tot=1675138 exec=460079 wait=808860 proc=403267 isr=22320 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=29856 ndata=41 data=281057
+[  105.513896] NVPROF tot=1676199 exec=449426 wait=807642 proc=416047 isr=21398 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=30381 ndata=41 data=224061
+[  107.973872] NVPROF tot=1675687 exec=450071 wait=814441 proc=408034 isr=21559 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=29764 ndata=41 data=222752
+[  110.443720] NVPROF tot=1673372 exec=397874 wait=854780 proc=417509 isr=20966 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=29923 ndata=41 data=222898
+[  112.923902] NVPROF tot=1674639 exec=451748 wait=806522 proc=413293 isr=21506 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=29780 ndata=41 data=221941
+[  115.383982] NVPROF tot=1680135 exec=454539 wait=807776 proc=414773 isr=21954 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=30148 ndata=41 data=223849
+[  117.853602] NVPROF tot=1664556 exec=396443 wait=795318 proc=469452 isr=22040 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=29671 ndata=41 data=221311

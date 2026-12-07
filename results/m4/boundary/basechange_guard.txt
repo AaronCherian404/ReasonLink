@@ -1,0 +1,10 @@
+# resident_check RL_X=0 /home/amc2535/m2/rl_build/sataccel_sim/build_bnd/resident_check basechange 1 5 100 /home/amc2535/ReasonLink/data/sudoku /home/amc2535/m2/boundary/base_x.cnf
+fresh base.cnf                   100 instances: SAT 81 UNSAT 19
+fresh base_x.cnf                 100 instances: SAT 0 UNSAT 100
+basechange guard=1 block=5: 200 solves (160 resident), == fresh 200/200, SAT/UNSAT flips 0, invalid models 0; first solve after a base change: 39, wrong 0
+on-chip base after each resident copy-in, vs a fresh copy-in:
+  literal store    160 checked, 0 differ
+  clause store     160 checked, 0 differ
+  clause metadata  160 checked, 0 differ
+  literal store before its tails were cleared: differed in 2 of 160 resident runs (64 bytes)
+real 26.73 s

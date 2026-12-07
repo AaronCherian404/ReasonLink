@@ -1,0 +1,4 @@
+# resident_check RL_NO_TAIL_CLEAN=1 RL_SOLVE_TIMEOUT=120 /home/amc2535/m2/rl_build/sataccel_sim/build_bnd/resident_check sudoku /home/amc2535/ReasonLink/data/sudoku 1000
+hls::stream 'locationInputStream': read blocked for 30 s (deadlock?)
+Command terminated by signal 6
+real 103.73 s
