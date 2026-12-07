@@ -1,0 +1,15 @@
+2026-12-03 12:45:49 files: rl_board 473c22c9; ddabd6c8 9ee57d10 25f316e1 
+2026-12-03 12:45:49 programming top_rl.bit 192946a1
+2026-12-03 12:49:02 Linux up
+473c22c9c4f058a42c7599b64e149508  /root/rl_board_nvprof (one login)
+9ee57d103dd20053e4995c9b36522575  /root/opendla_prof_v.ko (one login)
+ddabd6c87a4b77ef4525ed5e3386c11b  /root/opendla_prof_q.ko (one login)
+25f316e1a9aa8a4929cacd53a05bc5a8  /root/opendla_quiet.ko (one login)
+2986 /root/rl_nvprof.sh
+started
+2026-12-03 12:49:44 started; watching the UART
+2026-12-03 12:49:54 RLNV 115.48 checks ok; binary /root/rl_board_nvprof 473c22c9c4f0; modules ddabd6c8 9ee57d10 25f316e1
+2026-12-03 12:49:54 RLNV 116.02 start stock_delta
+2026-12-03 12:50:54 RLNV 173.08 end stock_delta rc=0 NVPROF_UMD cells=614 quant=133609 submit=6108253 out=2328 (cycles per cell)
+2026-12-03 12:50:54 RLNV 174.67 MODULE SWAP FAILED /root/opendla_prof_v.ko
+2026-12-03 12:51:01 fetched 3 files: rl_nvprof.out stock_delta.csv stock_delta.out 

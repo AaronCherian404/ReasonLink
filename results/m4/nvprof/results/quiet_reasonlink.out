@@ -1,0 +1,4 @@
+NVPROF_UMD cells=614 quant=119327 submit=2138212 out=2008 (cycles per cell)
+Emulator starting
+serial clear=full xfer=allocated nn=nvdla handoff=reasonlink puzzles=20  wall 18036.0 ms (901798.1 us/puzzle)  matches reference 20/20  NVDLA cells != emulator: 186
+Shutdown signal received, exiting

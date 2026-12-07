@@ -1,0 +1,24 @@
+2026-12-03 13:00:09 == prof_q: programming top_rl.bit 192946a1, image 2be209e3
+2026-12-03 13:03:06 Linux up
+2026-12-03 13:03:26 started (ReasonLink image 2026-12-03, built by board/ops/build_image.sh from /home/amc2535/m2/backup_reasonlink_20261105/linux.bin); watching the UART
+2026-12-03 13:03:36 RLNV 93.76 checks ok; driver prof_q ddabd6c8; binary 473c22c9
+2026-12-03 13:04:06 RLNV 119.10 single prof_q_single: [  117.853602] NVPROF tot=1664556 exec=396443 wait=795318 proc=469452 isr=22040 nirq=10 nwake=10 nlog=518 log=0 nreg=676 reg=29671 ndata=41 data=221311
+2026-12-03 13:04:06 RLNV 119.52 start prof_q_delta
+2026-12-03 13:04:26 RLNV 145.31 end prof_q_delta rc=0 NVPROF_UMD cells=614 quant=119784 submit=2236455 out=1971 (cycles per cell)
+2026-12-03 13:04:26 RLNV 145.61 BATCH DONE nvprof prof_q
+2026-12-03 13:04:34 fetched: 6 files
+2026-12-03 13:04:34 == quiet: programming top_rl.bit 192946a1, image 2be209e3
+2026-12-03 13:07:34 Linux up
+2026-12-03 13:07:53 started (ReasonLink image 2026-12-03, built by board/ops/build_image.sh from /home/amc2535/m2/backup_reasonlink_20261105/linux.bin); watching the UART
+2026-12-03 13:08:03 RLNV 93.76 checks ok; driver quiet 25f316e1; binary 473c22c9
+2026-12-03 13:08:03 RLNV 94.23 start quiet_delta
+2026-12-03 13:08:33 RLNV 118.99 end quiet_delta rc=0 NVPROF_UMD cells=614 quant=119572 submit=2148132 out=2113 (cycles per cell)
+2026-12-03 13:08:33 RLNV 119.40 start quiet_reasonlink
+2026-12-03 13:08:53 RLNV 144.13 end quiet_reasonlink rc=0 NVPROF_UMD cells=614 quant=119327 submit=2138212 out=2008 (cycles per cell)
+2026-12-03 13:08:53 RLNV 144.54 start quiet_faithful
+2026-12-03 13:09:43 RLNV 194.81 end quiet_faithful rc=0 NVPROF_UMD cells=614 quant=119679 submit=2145087 out=1952 (cycles per cell)
+2026-12-03 13:09:43 RLNV 195.11 BATCH DONE nvprof quiet
+2026-12-03 13:09:52 fetched: 11 files
+2026-12-03 13:09:52 == prof_v: programming top_rl.bit 192946a1, image 2be209e3
+2026-12-03 14:15:41 == prof_v: programming top_rl.bit 192946a1, image 2be209e3
+2026-12-03 14:16:01 PROGRAM FAILED
