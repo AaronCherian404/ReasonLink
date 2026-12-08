@@ -11,6 +11,8 @@
 # (torino kills a user's jobs when the last login ends).
 # Usage: RL_PW=... nohup ~/m2/wait_hw_then_run.sh [steps] > ~/m2/wait_hw.out 2>&1 < /dev/null &
 #   steps: default "main abl stock"     Log: ~/m2/wait_hw.log   WAIT_MAX=<s> (default 12 h)
+# Starts only when hw_server answers AND ~/m2/BOARD_OK exists (touch it once the lab
+# confirms the FPGA is assigned to us).
 set -u
 L=~/m2/wait_hw.log
 log() { echo "$(date '+%F %T') $*" | tee -a $L; }
@@ -32,7 +34,15 @@ until timeout 5 bash -c "</dev/tcp/$FPGA_HOST/$XIL_HW_SERVER_PORT" 2>/dev/null; 
   [ $(( $(date +%s) - start )) -gt $max ] && { log "gave up after $max s"; exit 1; }
   sleep 60
 done
-log "hw_server is up; starting in 60 s"
+# hw_server coming back does not mean the FPGA is ours (the lab may have given it to
+# someone else): programming it then would wipe their session. Start only once
+# ~/m2/BOARD_OK exists (created after the user confirms the assignment).
+log "hw_server is up; waiting for ~/m2/BOARD_OK (board assignment confirmed)"
+until [ -e ~/m2/BOARD_OK ]; do
+  [ $(( $(date +%s) - start )) -gt $max ] && { log "gave up after $max s"; exit 1; }
+  sleep 60
+done
+log "BOARD_OK found; starting in 60 s"
 sleep 60
 for step in $STEPS; do
   case $step in
