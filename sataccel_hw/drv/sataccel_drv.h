@@ -111,6 +111,15 @@ size_t sa_dev_load(sa_dev *d, const sa_image *img, int used_only);
  * unsuitable (it has decisions of its own). */
 size_t sa_dev_load_decisions(sa_dev *d, const sa_image *base, const int32_t *lits, uint32_t k);
 
+/* The same delta written the way ReasonLink writes it (ablation A1, the
+ * matched CPU path): the caller stores each literal into the answerStack
+ * (sa_dev_answer_stack) as soon as its cell is classified, in increasing cell
+ * order; sa_dev_finish_decisions then zeroes the rest of the answerStack and
+ * writes miscCounters[0..7] only (the base values, [3] = k), as the tile's
+ * COMMIT does: num_vars * 4 + 32 bytes in all. Needs the CPU mapping. */
+int32_t *sa_dev_answer_stack(sa_dev *d);
+size_t sa_dev_finish_decisions(sa_dev *d, const sa_image *base, uint32_t k);
+
 /* ReasonLink phase B (rtl/reasonlink_core.v, block design built with
  * REASONLINK=1): the tile turns NVDLA's logits into fixed-decision literals
  * and writes the delta itself (what sa_dev_load_decisions does on the CPU).

@@ -28,3 +28,32 @@ void *rl_nvdla_output(rl_nvdla *n, uint32_t *group, uint32_t *surf_stride)
     *surf_stride = 0;
     return NULL;
 }
+
+int rl_nvdla_set_outputs(rl_nvdla *n, unsigned k)
+{
+    (void)n;
+    (void)k;
+    return -1;
+}
+
+int rl_nvdla_classify_to(rl_nvdla *n, unsigned b, const uint8_t *pixels, int8_t *out)
+{
+    (void)b;
+    return rl_nvdla_classify(n, pixels, out);
+}
+
+void *rl_nvdla_output_buf(rl_nvdla *n, unsigned b)
+{
+    (void)n;
+    (void)b;
+    return NULL;
+}
+
+void rl_nvdla_put_logits(rl_nvdla *n, unsigned b, const int8_t *logits)
+{
+    (void)n;
+    (void)b;
+    (void)logits;
+}
+
+void rl_nvdla_describe(rl_nvdla *n) { (void)n; }

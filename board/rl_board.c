@@ -35,9 +35,22 @@
  * clause states, literal metadata and answer stack (sa_dev_start_resident).
  * Both buffer sets hold the same base image, so this holds across them.
  *
+ * Ablations (2026-12-07):
+ * --sched cell (A1, with --handoff delta): the CPU delta on ReasonLink's
+ * schedule and payload: each literal is stored into the answerStack right
+ * after its cell is classified, and the commit writes the rest of the
+ * answerStack and miscCounters[0..7] only (num_vars * 4 + 32 B, as the tile).
+ * --window W (A5, with --handoff reasonlink): W rotating NVDLA output buffers;
+ * the CPU pushes cell i once ReasonLink has converted cell i - W (the cell
+ * that last used the buffer), so up to W cells are queued. Without --window:
+ * one buffer, and each push waits until the tile has taken the request.
+ * --nn trace with --handoff reasonlink (A4's fastest producer, needs --window):
+ * the CPU writes the emulator's logits into NVDLA's output buffers (NVDLA's
+ * layout) instead of running NVDLA, so the producer is no longer NVDLA.
+ *
  * Usage: rl_board --mode serial|double [--clear full|lean] [--xfer allocated|used]
  *          [--handoff full|delta|reasonlink] [--resident] [--nn nvdla|trace] [--n N] [--first F] [--data DIR]
- *          [--loadable FILE] [--csv FILE]
+ *          [--loadable FILE] [--csv FILE] [--sched puzzle|cell] [--window W]
  */
 #define _GNU_SOURCE
 #include <getopt.h>
@@ -127,6 +140,35 @@ static const volatile uint8_t *RL_OUT_VA;          /* the same buffer, CPU view 
 static int RL_DEBUG;                               /* env RL_DEBUG: dump ReasonLink's inputs/outputs */
 static int RL_TIMING;                              /* env RL_TIMING: per-puzzle ReasonLink timing only */
 static int RL_WAIT_LIT;                            /* env RL_WAIT_LIT: wait for each literal, not the dequeue */
+#define RL_MAX_WINDOW 81
+static int WINDOW;                                 /* --window: rotating NVDLA output buffers (0: one, legacy credit) */
+static uint32_t RL_PA[RL_MAX_WINDOW];              /* their device addresses */
+static int SCHED_CELL;                             /* --sched cell: A1's matched CPU delta */
+
+/* ReasonLink STATUS; stops the run if the tile flags an error or a wait
+ * exceeds ~2 s (since: the wait's start), instead of spinning forever */
+static uint32_t rl_status(uint32_t p, uint64_t since)
+{
+    uint32_t st = S.regs[(SA_RL_BASE + 0x24) / 4];
+    if (st & 0x4u) { fprintf(stderr, "rl_board: ReasonLink error, status 0x%08x (puzzle %u)\n", st, p); exit(1); }
+    if (rl_cycles() - since > 160000000ull) {
+        fprintf(stderr, "rl_board: ReasonLink wait timeout, status 0x%08x (puzzle %u)\n", st, p);
+        exit(1);
+    }
+    return st;
+}
+/* Literals ReasonLink has converted since sa_rl_begin (STATUS[15:8]) */
+static uint32_t rl_converted(uint32_t p, uint64_t since) { return (rl_status(p, since) >> 8) & 0xFF; }
+
+/* Order the CPU's stores to a logit buffer before the push's register write */
+static inline void store_to_mmio_fence(void)
+{
+#if defined(__riscv)
+    __asm__ volatile("fence w,o" ::: "memory");
+#else
+    __sync_synchronize();
+#endif
+}
 
 /* Debug (RL_DEBUG): the digit P1's argmax picks (digits 1..9, lowest wins ties) */
 static int cpu_digit(const int8_t *o)
@@ -167,23 +209,35 @@ static void prepare_rl(slot_t *s, uint32_t p)
     for (int cell = 0; cell < RL_CELLS; cell++) {
         int16_t im = cell_image(&CELLS, p, cell);
         if (im < 0) continue;
-        r->givens++;
+        uint32_t i = r->givens++;                       /* push index in this puzzle */
+        unsigned b = WINDOW ? i % (unsigned)WINDOW : 0; /* output buffer for this cell */
         uint64_t ta = rl_cycles();
-        if (rl_nvdla_classify(NV, CELLS.images + (size_t)im * IMG, out)) {
+        if (WINDOW && i >= (uint32_t)WINDOW)            /* buffer b still holds cell i - W until converted */
+            while (rl_converted(p, ta) < i - (uint32_t)WINDOW + 1) rl_cpu_relax();
+        uint64_t tw = rl_cycles();
+        if (USE_TRACE) {                                /* A4: replayed logits, no NVDLA */
+            rl_nvdla_put_logits(NV, b, cell_ip2(&CELLS, p, cell));
+            memcpy(out, cell_ip2(&CELLS, p, cell), 10);
+        } else if (rl_nvdla_classify_to(NV, b, CELLS.images + (size_t)im * IMG, out)) {
             fprintf(stderr, "rl_board: NVDLA submit failed (puzzle %u)\n", p);
             exit(1);
         }
         uint64_t tb = rl_cycles();
-        if (memcmp(out, cell_ip2(&CELLS, p, cell), 10)) r->nn_mismatch++;
+        if (!USE_TRACE && memcmp(out, cell_ip2(&CELLS, p, cell), 10)) r->nn_mismatch++;
         uint64_t tc = rl_cycles();
-        sa_rl_push(&s->dev, RL_LOGIT_PA, (uint32_t)cell);
-        if (RL_WAIT_LIT)   /* until the tile has converted this cell: its read of NVDLA's buffer is done */
-            while (((S.regs[(SA_RL_BASE + 0x24) / 4] >> 8) & 0xFF) != r->givens) rl_cpu_relax();
-        else               /* until the tile has taken the request */
-            while ((S.regs[(SA_RL_BASE + 0x24) / 4] >> 16) & 0x7F) rl_cpu_relax();
+        if (WINDOW) {
+            store_to_mmio_fence();
+            sa_rl_push(&s->dev, RL_PA[b], (uint32_t)cell);
+        } else {
+            sa_rl_push(&s->dev, RL_LOGIT_PA, (uint32_t)cell);
+            if (RL_WAIT_LIT)   /* until the tile has converted this cell: its read of NVDLA's buffer is done */
+                while (rl_converted(p, tc) != r->givens) rl_cpu_relax();
+            else               /* until the tile has taken the request */
+                while ((rl_status(p, tc) >> 16) & 0x7F) rl_cpu_relax();
+        }
         uint64_t td = rl_cycles();
-        sum_cls += tb - ta;
-        sum_wait += td - tc;
+        sum_cls += tb - tw;
+        sum_wait += (tw - ta) + (td - tc);
         if (RL_DEBUG) {   /* printed after the timed part */
             int d = cpu_digit(out);
             expect[nexp++] = 9 * cell + d;
@@ -232,11 +286,58 @@ static void prepare_rl(slot_t *s, uint32_t p)
     s->puzzle = p;
 }
 
+/* A1, matched CPU delta (--handoff delta --sched cell): ReasonLink's schedule
+ * and payload on the CPU. Each literal goes into the answerStack as soon as its
+ * cell is classified (the argmax ReasonLink and rl_argmax_units use); the
+ * commit then writes what the tile's COMMIT writes. Timed like prepare_rl:
+ * nn = the classify loop with the per-cell encoding inside, xfer = the commit. */
+static void prepare_cell(slot_t *s, uint32_t p)
+{
+    rec_t *r = &R[p];
+    int8_t out[16];
+    int32_t *ans = sa_dev_answer_stack(&s->dev);
+    if (!ans) { fprintf(stderr, "rl_board: no CPU mapping of the answerStack\n"); exit(1); }
+    uint32_t k = 0;
+    uint64_t t0 = rl_cycles();
+    for (int cell = 0; cell < RL_CELLS; cell++) {
+        int16_t im = cell_image(&CELLS, p, cell);
+        if (im < 0) continue;
+        r->givens++;
+        if (USE_TRACE) {
+            memcpy(out, cell_ip2(&CELLS, p, cell), 10);
+        } else {
+            if (rl_nvdla_classify(NV, CELLS.images + (size_t)im * IMG, out)) {
+                fprintf(stderr, "rl_board: NVDLA submit failed (puzzle %u)\n", p);
+                exit(1);
+            }
+            if (memcmp(out, cell_ip2(&CELLS, p, cell), 10)) r->nn_mismatch++;
+        }
+        ans[k++] = 9 * cell + cpu_digit(out);
+    }
+    uint64_t t1 = rl_cycles();
+    size_t bytes = sa_dev_finish_decisions(&s->dev, &s->img, k);
+    uint64_t t2 = rl_cycles();
+    if (bytes == (size_t)-1) {
+        fprintf(stderr, "rl_board: matched delta failed (puzzle %u)\n", p);
+        exit(1);
+    }
+    r->nn = t1 - t0;
+    r->argmax = 0;
+    r->image = 0;
+    r->xfer = t2 - t1;
+    r->xfer_bytes = bytes;
+    s->puzzle = p;
+}
+
 /* nn + conv + xfer for puzzle p into slot s */
 static void prepare(slot_t *s, uint32_t p)
 {
     if (RL) {
         prepare_rl(s, p);
+        return;
+    }
+    if (SCHED_CELL) {
+        prepare_cell(s, p);
         return;
     }
     rec_t *r = &R[p];
@@ -349,7 +450,7 @@ int main(int argc, char **argv)
     static struct option opts[] = {
         {"mode", 1, 0, 'm'}, {"clear", 1, 0, 'c'}, {"xfer", 1, 0, 'x'}, {"nn", 1, 0, 'k'}, {"n", 1, 0, 'n'},
         {"data", 1, 0, 'd'}, {"loadable", 1, 0, 'l'}, {"csv", 1, 0, 'o'}, {"handoff", 1, 0, 'h'},
-        {"resident", 0, 0, 'r'}, {"first", 1, 0, 'f'},
+        {"resident", 0, 0, 'r'}, {"first", 1, 0, 'f'}, {"sched", 1, 0, 's'}, {"window", 1, 0, 'w'},
         {0, 0, 0, 0}};
     int o;
     while ((o = getopt_long(argc, argv, "", opts, NULL)) != -1) {
@@ -364,6 +465,11 @@ int main(int argc, char **argv)
         case 'l': loadable = optarg; break;
         case 'o': csv = optarg; break;
         case 'r': RESIDENT = 1; break;
+        case 's':
+            if (strcmp(optarg, "cell") && strcmp(optarg, "puzzle")) die("--sched puzzle|cell");
+            SCHED_CELL = !strcmp(optarg, "cell");
+            break;
+        case 'w': WINDOW = atoi(optarg); break;
         case 'h':
             RL = !strcmp(optarg, "reasonlink");
             DELTA = RL || !strcmp(optarg, "delta");
@@ -384,9 +490,13 @@ int main(int argc, char **argv)
     uint32_t n = n_req && n_req < avail ? n_req : avail;
     R = calloc(first + n, sizeof(rec_t));   /* indexed by puzzle number */
 
-    if (RL && USE_TRACE) die("--handoff reasonlink reads NVDLA's real output; not with --nn trace");
+    if (RL && USE_TRACE && !WINDOW) die("--handoff reasonlink --nn trace (logit replay) needs --window W");
+    if (WINDOW && !RL) die("--window is for --handoff reasonlink");
+    if (WINDOW < 0 || WINDOW > RL_MAX_WINDOW) die("--window must be 1..81");
+    if (SCHED_CELL && (!DELTA || RL)) die("--sched cell is the CPU delta's matched path (--handoff delta)");
     if (RESIDENT && !DELTA) die("--resident needs --handoff delta or reasonlink (one base image for all puzzles)");
-    if (!USE_TRACE && !(NV = rl_nvdla_open(loadable, 0))) die("NVDLA setup failed");
+    /* ReasonLink with replayed logits still needs NVDLA's output buffers */
+    if ((!USE_TRACE || RL) && !(NV = rl_nvdla_open(loadable, 0))) die("NVDLA setup failed");
 
     sa_caps caps;
     sa_config cfg;
@@ -400,6 +510,15 @@ int main(int argc, char **argv)
         if (x.pa & 7) die("NVDLA's output buffer is not 8-byte aligned");
         RL_LOGIT_PA = (uint32_t)x.pa;
         RL_OUT_VA = (const volatile uint8_t *)va;
+        if (WINDOW) {
+            if (rl_nvdla_set_outputs(NV, (unsigned)WINDOW)) die("cannot allocate NVDLA output buffers for --window");
+            for (int b = 0; b < WINDOW; b++) {
+                struct sataccel_va2pa y = {.va = (uint64_t)(uintptr_t)rl_nvdla_output_buf(NV, (unsigned)b), .pa = 0};
+                if (ioctl(S.fd, SATACCEL_IOC_VA2PA, &y) || (y.pa >> 32)) die("cannot translate an NVDLA output address");
+                if (y.pa & 7) die("an NVDLA output buffer is not 8-byte aligned");
+                RL_PA[b] = (uint32_t)y.pa;
+            }
+        }
         RL_DEBUG = getenv("RL_DEBUG") != NULL;
         RL_TIMING = getenv("RL_TIMING") != NULL;
         RL_WAIT_LIT = getenv("RL_WAIT_LIT") != NULL;
@@ -465,9 +584,11 @@ int main(int argc, char **argv)
     if (csv && !f) die("cannot write csv");
     if (f) {
         fprintf(f, "# mode=%s clear=%s xfer=%s solver=sataccel nn=%s handoff=%s timer=%s cycles_per_us=%.3f "
-                   "wall_cycles=%llu puzzles=%u warmup=0 poll_us=0 base_load_cycles=%llu resident=%d first=%u\n",
+                   "wall_cycles=%llu puzzles=%u warmup=0 poll_us=0 base_load_cycles=%llu resident=%d first=%u "
+                   "sched=%s window=%d\n",
                 mode, clear, xfer, USE_TRACE ? "trace" : "nvdla", RL ? "reasonlink" : DELTA ? "delta" : "full", RL_TIMER_NAME, cpu,
-                (unsigned long long)wall, n, (unsigned long long)base_load, RESIDENT, first);
+                (unsigned long long)wall, n, (unsigned long long)base_load, RESIDENT, first,
+                SCHED_CELL ? "cell" : "puzzle", WINDOW);
         fprintf(f, "puzzle,givens,nn_cyc,argmax_cyc,image_cyc,xfer_cyc,xfer_bytes,sync_cyc,stall_cyc,sat_cyc,sat,"
                    "decisions,propagations,conflicts,grid,tile_busy,tile_mem_active,tile_mem_stall,nn_mismatch,"
                    "tile_rd_beats\n");
@@ -491,10 +612,10 @@ int main(int argc, char **argv)
         }
     }
     if (f) fclose(f);
-    printf("%-6s clear=%-4s xfer=%-9s nn=%-5s handoff=%-5s%s puzzles=%u  wall %.1f ms (%.1f us/puzzle)  "
+    printf("%-6s clear=%-4s xfer=%-9s nn=%-5s handoff=%-5s%s%s window=%d puzzles=%u  wall %.1f ms (%.1f us/puzzle)  "
            "matches reference %u/%u  NVDLA cells != emulator: %u\n",
            mode, clear, xfer, USE_TRACE ? "trace" : "nvdla", RL ? "reasonlink" : DELTA ? "delta" : "full",
-           RESIDENT ? "+resident" : "", n, wall / cpu / 1e3,
+           RESIDENT ? "+resident" : "", SCHED_CELL ? "+cell" : "", WINDOW, n, wall / cpu / 1e3,
            wall / cpu / n, correct, n, mism);
     if (NV) rl_nvdla_close(NV);
     sa_linux_close(&S);

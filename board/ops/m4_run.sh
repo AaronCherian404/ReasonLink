@@ -14,6 +14,8 @@
 # M4_NVDLA=<driver> (default stock); M4_TAG=<name> keeps a set apart (~/m2/m4_<name>/);
 # M4_PUSH=1 also copies rl_board and rl_repeats.sh (when they changed after the image).
 # RL_IMAGE=<dir> (default ~/m2/image_20261203; the 11-05 backup loads the stock driver at boot).
+# M4_CONFIGS="<names>" replaces the 13 main configurations (e.g. the ablation set, names as in
+# rl_repeats.sh's cfg); M4_REPS=<n> repeats (default 3).
 set -u
 M=~/m2/m4${M4_TAG:+_$M4_TAG}
 mkdir -p $M/results
@@ -30,7 +32,7 @@ log() { echo "$(date '+%F %T') $*" | tee -a $L; }
 [ -n "${RL_PW:-}" ] || { echo "RL_PW (board root password) not set"; exit 1; }
 exec 9> $M/.lock
 flock -n 9 || { echo "another m4_run.sh is already running"; exit 1; }
-CONFIGS="serial_faithful serial_lean serial_delta serial_delta_resident serial_reasonlink serial_reasonlink_resident serial_faithful_trace double_faithful double_lean double_delta double_delta_resident double_reasonlink double_reasonlink_resident"
+CONFIGS=${M4_CONFIGS:-"serial_faithful serial_lean serial_delta serial_delta_resident serial_reasonlink serial_reasonlink_resident serial_faithful_trace double_faithful double_lean double_delta double_delta_resident double_reasonlink double_reasonlink_resident"}
 
 if [ ! -s $M/order.txt ]; then   # randomized within each repeat; recorded once
   python3 -c '

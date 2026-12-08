@@ -53,7 +53,21 @@ cfg() {
   double_delta_resident)      echo "--mode double --handoff delta --resident" ;;
   double_reasonlink)          echo "--mode double --handoff reasonlink" ;;
   double_reasonlink_resident) echo "--mode double --handoff reasonlink --resident" ;;
-  *) echo BAD ;;
+  *)  # ablations (2026-12-07): <serial|double>_<delta|reasonlink>[_resident][_cell][_trace][_w<W>]
+      #   _cell: A1's matched CPU delta (--sched cell); _trace: replayed logits instead of
+      #   NVDLA (A4's fastest producer); _w<W>: W rotating NVDLA output buffers (A5)
+    m=${1%%_*}
+    case $m in serial|double) ;; *) echo BAD; return ;; esac
+    case $1 in
+    *_reasonlink*) a="--mode $m --handoff reasonlink" ;;
+    *_delta*)      a="--mode $m --handoff delta" ;;
+    *) echo BAD; return ;;
+    esac
+    case $1 in *_resident*) a="$a --resident" ;; esac
+    case $1 in *_cell*)     a="$a --sched cell" ;; esac
+    case $1 in *_trace*)    a="$a --nn trace" ;; esac
+    case $1 in *_w[0-9]*)   a="$a --window ${1##*_w}" ;; esac
+    echo "$a" ;;
   esac
 }
 while read rep name; do

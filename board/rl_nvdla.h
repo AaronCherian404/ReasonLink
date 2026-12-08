@@ -31,6 +31,19 @@ void rl_nvdla_close(rl_nvdla *n);
  * channel group (8 or 32) and surface stride in bytes. */
 void *rl_nvdla_output(rl_nvdla *n, uint32_t *group, uint32_t *surf_stride);
 
+/* Rotating output buffers (ablations A4/A5, 2026-12-07): use k output tensor
+ * buffers (1 <= k <= 128; buffer 0 is the one bound at open). 0 on success.
+ * rl_nvdla_classify_to binds buffer b before the submit (the runtime fills the
+ * task's address list from the bound buffers on every submit), so NVDLA can
+ * write the next cell while ReasonLink still has to read an earlier one. */
+int rl_nvdla_set_outputs(rl_nvdla *n, unsigned k);
+int rl_nvdla_classify_to(rl_nvdla *n, unsigned b, const uint8_t *pixels, int8_t *out);
+void *rl_nvdla_output_buf(rl_nvdla *n, unsigned b);   /* channel 0 of buffer b */
+
+/* Logit replay (A4's fastest producer): the CPU writes logits[10] into output
+ * buffer b at NVDLA's layout, as NVDLA would, without running NVDLA. */
+void rl_nvdla_put_logits(rl_nvdla *n, unsigned b, const int8_t *logits);
+
 /* Debug: print the output tensor's descriptor (dims, strides, format) to stderr. */
 void rl_nvdla_describe(rl_nvdla *n);
 

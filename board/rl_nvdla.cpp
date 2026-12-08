@@ -34,6 +34,9 @@ struct rl_nvdla {
     nvdla::IRuntime::NvDlaTensor in{}, out{};
     void *in_h = nullptr, *out_h = nullptr;
     NvU8 *in_buf = nullptr, *out_buf = nullptr;
+    std::vector<void *> outs_h;      // rotating outputs; [0] = out_h
+    std::vector<NvU8 *> outs_buf;
+    unsigned bound = 0;              // output buffer bound now
 };
 
 // Byte offset of element (w, h, c) in an int8 tensor (DlaImage::getAddrOffset).
@@ -91,21 +94,46 @@ extern "C" rl_nvdla *rl_nvdla_open(const char *path, int instance)
         return nullptr;
     }
     memset(n->in_buf, 0, n->in.bufferSize);
+    n->outs_h.push_back(n->out_h);
+    n->outs_buf.push_back(n->out_buf);
     n->prof = getenv("RL_NVPROF") != nullptr;
     return n;
 }
 
-extern "C" int rl_nvdla_classify(rl_nvdla *n, const uint8_t *px, int8_t *out)
+extern "C" int rl_nvdla_set_outputs(rl_nvdla *n, unsigned k)
 {
+    if (k < 1 || k > 128) return -1;
+    while (n->outs_h.size() < k) {
+        void *h = nullptr;
+        NvU8 *b = nullptr;
+        if (n->rt->allocateSystemMemory(&h, n->out.bufferSize, (void **)&b) != NvDlaSuccess) {
+            fprintf(stderr, "rl_nvdla: allocate output %zu failed\n", n->outs_h.size());
+            return -1;
+        }
+        memset(b, 0, n->out.bufferSize);
+        n->outs_h.push_back(h);
+        n->outs_buf.push_back(b);
+    }
+    return 0;
+}
+
+extern "C" int rl_nvdla_classify_to(rl_nvdla *n, unsigned b, const uint8_t *px, int8_t *out)
+{
+    if (b >= n->outs_h.size()) return -1;
     uint64_t t0 = n->prof ? rl_cyc() : 0;
     for (unsigned h = 0; h < 28; h++)
         for (unsigned w = 0; w < 28; w++)
             n->in_buf[offset(n->in, w, h, 0)] =
                 (NvU8)(NvS8)std::floor(px[28 * h + w] * 127.0 / 255.0 + 0.5);
+    if (b != n->bound) {
+        if (!n->rt->bindOutputTensor(0, n->outs_h[b])) return -1;
+        n->bound = b;
+    }
     uint64_t t1 = n->prof ? rl_cyc() : 0;
     if (!n->rt->submit()) return -1;
     uint64_t t2 = n->prof ? rl_cyc() : 0;
-    for (unsigned c = 0; c < 10; c++) out[c] = (int8_t)n->out_buf[offset(n->out, 0, 0, c)];
+    const NvU8 *ob = n->outs_buf[b];
+    for (unsigned c = 0; c < 10; c++) out[c] = (int8_t)ob[offset(n->out, 0, 0, c)];
     if (n->prof) {
         n->n_cls++;
         n->cyc_quant += t1 - t0;
@@ -113,6 +141,22 @@ extern "C" int rl_nvdla_classify(rl_nvdla *n, const uint8_t *px, int8_t *out)
         n->cyc_out += rl_cyc() - t2;
     }
     return 0;
+}
+
+extern "C" int rl_nvdla_classify(rl_nvdla *n, const uint8_t *px, int8_t *out)
+{
+    return rl_nvdla_classify_to(n, n->bound, px, out);
+}
+
+extern "C" void *rl_nvdla_output_buf(rl_nvdla *n, unsigned b)
+{
+    return b < n->outs_buf.size() ? n->outs_buf[b] + offset(n->out, 0, 0, 0) : nullptr;
+}
+
+extern "C" void rl_nvdla_put_logits(rl_nvdla *n, unsigned b, const int8_t *logits)
+{
+    NvU8 *ob = n->outs_buf[b];
+    for (unsigned c = 0; c < 10; c++) ob[offset(n->out, 0, 0, c)] = (NvU8)logits[c];
 }
 
 extern "C" void *rl_nvdla_output(rl_nvdla *n, uint32_t *group, uint32_t *surf_stride)
@@ -142,6 +186,7 @@ extern "C" void rl_nvdla_close(rl_nvdla *n)
     if (n->rt) {
         if (n->in_h) n->rt->freeSystemMemory(n->in_h, n->in.bufferSize);
         if (n->out_h) n->rt->freeSystemMemory(n->out_h, n->out.bufferSize);
+        for (size_t i = 1; i < n->outs_h.size(); i++) n->rt->freeSystemMemory(n->outs_h[i], n->out.bufferSize);
         n->rt->stopEMU();
         n->rt->unload();
     }
