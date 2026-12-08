@@ -468,24 +468,24 @@
   ]
  },
  "results/double_reasonlink": {
-  "reps": 2,
-  "pass": 2,
+  "reps": 3,
+  "pass": 3,
   "median_us": {
-   "T_nn": 898387.8666820317,
+   "T_nn": 898717.0514347174,
    "T_conv": 0.0,
-   "T_xfer": 60.85225162934225,
-   "T_sync": 886322.2352398878,
-   "T_sat": 12525.608522516293
+   "T_xfer": 60.826643106825955,
+   "T_sync": 886603.368801137,
+   "T_sat": 12527.049694610549
   },
   "wall_ms_per_puzzle": [
-   923.9070454167147,
+   923.6395488943239,
    923.6383672006044,
    924.1757236328251
   ],
   "handoff_share_pct": [
-   -1.1918200418649607,
+   -1.1911633755615962,
    -1.1924767081683254,
-   -1.1911633755615962
+   -1.1902863768546357
   ],
   "bytes_moved": 2948,
   "runs": [
@@ -550,27 +550,58 @@
      "wrong": 0,
      "nvdla_cells_differing": 915
     }
+   },
+   {
+    "mode": "double",
+    "clear": "full",
+    "xfer": "allocated",
+    "nn": "nvdla",
+    "handoff": "reasonlink",
+    "resident": false,
+    "puzzles": 100,
+    "cycles_per_us": 78.097,
+    "median_us": {
+     "T_nn": 899147.2207639219,
+     "T_conv": 0.0,
+     "T_xfer": 60.597718222210844,
+     "T_sync": 887087.3465049875,
+     "T_sat": 12527.049694610549
+    },
+    "wall_us_per_puzzle": 923639.5488943239,
+    "wall_us_per_puzzle_no_stalls": 922914.3906850884,
+    "ssh_stall_us": 72515.82092355157,
+    "handoff_share": -0.011902863768546356,
+    "bytes_moved": 2948,
+    "tile_mem_stall_share": 0.9865275169947694,
+    "tile_read_bytes": 651152.0,
+    "check": {
+     "identical_across_runs": true,
+     "match_reference": 100,
+     "valid_alternative": 0,
+     "wrong": 0,
+     "nvdla_cells_differing": 916
+    }
    }
   ]
  },
  "results/double_reasonlink_resident": {
-  "reps": 1,
-  "pass": 1,
+  "reps": 3,
+  "pass": 3,
   "median_us": {
-   "T_nn": 897651.0858152579,
+   "T_nn": 896991.0625112038,
    "T_conv": 0.0,
-   "T_xfer": 60.66736664191144,
-   "T_sync": 894664.7801480191,
-   "T_sat": 3261.2678941842305
+   "T_xfer": 60.315244948654254,
+   "T_sync": 894162.968321852,
+   "T_sat": 3277.9264513815974
   },
   "wall_ms_per_puzzle": [
    922.288299444288,
-   922.288299444288,
-   922.288299444288
+   921.5056461504975,
+   922.9930107044994
   ],
   "handoff_share_pct": [
-   -0.20848838339866857,
-   -0.20848838339866857,
+   -0.2129282442353208,
+   -0.21426468244793462,
    -0.20848838339866857
   ],
   "bytes_moved": 2948,
@@ -597,6 +628,68 @@
     "handoff_share": -0.0020848838339866857,
     "bytes_moved": 2948,
     "tile_mem_stall_share": 0.9197160429378397,
+    "tile_read_bytes": 166448.0,
+    "check": {
+     "identical_across_runs": true,
+     "match_reference": 100,
+     "valid_alternative": 0,
+     "wrong": 0,
+     "nvdla_cells_differing": 915
+    }
+   },
+   {
+    "mode": "double",
+    "clear": "full",
+    "xfer": "allocated",
+    "nn": "nvdla",
+    "handoff": "reasonlink",
+    "resident": true,
+    "puzzles": 100,
+    "cycles_per_us": 78.098,
+    "median_us": {
+     "T_nn": 896991.0625112038,
+     "T_conv": 0.0,
+     "T_xfer": 60.315244948654254,
+     "T_sync": 894162.968321852,
+     "T_sat": 3277.9264513815974
+    },
+    "wall_us_per_puzzle": 922993.0107044994,
+    "wall_us_per_puzzle_no_stalls": 922257.3413026398,
+    "ssh_stall_us": 73566.94018595759,
+    "handoff_share": -0.002129282442353208,
+    "bytes_moved": 2948,
+    "tile_mem_stall_share": 0.9200068353433533,
+    "tile_read_bytes": 166448.0,
+    "check": {
+     "identical_across_runs": true,
+     "match_reference": 100,
+     "valid_alternative": 0,
+     "wrong": 0,
+     "nvdla_cells_differing": 915
+    }
+   },
+   {
+    "mode": "double",
+    "clear": "full",
+    "xfer": "allocated",
+    "nn": "nvdla",
+    "handoff": "reasonlink",
+    "resident": true,
+    "puzzles": 100,
+    "cycles_per_us": 78.101,
+    "median_us": {
+     "T_nn": 894472.4843471914,
+     "T_conv": 0.0,
+     "T_xfer": 60.300124198153675,
+     "T_sync": 891533.9240214594,
+     "T_sat": 3284.38176207731
+    },
+    "wall_us_per_puzzle": 921505.6461504975,
+    "wall_us_per_puzzle_no_stalls": 920728.2655693368,
+    "ssh_stall_us": 77738.05811606883,
+    "handoff_share": -0.002142646824479346,
+    "bytes_moved": 2948,
+    "tile_mem_stall_share": 0.9200968600038759,
     "tile_read_bytes": 166448.0,
     "check": {
      "identical_across_runs": true,
@@ -1311,22 +1404,22 @@
   ]
  },
  "results/serial_reasonlink_resident": {
-  "reps": 2,
-  "pass": 2,
+  "reps": 3,
+  "pass": 3,
   "median_us": {
-   "T_nn": 896971.1685872262,
+   "T_nn": 896567.4019921646,
    "T_conv": 0.0,
-   "T_xfer": 61.189928882527724,
-   "T_sync": 458.62534992728604,
-   "T_sat": 2963.913469900647
+   "T_xfer": 61.0658676500717,
+   "T_sync": 458.04419634855196,
+   "T_sat": 2964.1723007580413
   },
   "wall_ms_per_puzzle": [
-   925.3309780924611,
    924.8870650225364,
+   924.0314882339385,
    925.7748911623859
   ],
   "handoff_share_pct": [
-   0.06014046276453214,
+   0.05873777500525637,
    0.05845250083015613,
    0.06182842469890814
   ],
@@ -1385,6 +1478,37 @@
     "handoff_share": 0.0005845250083015613,
     "bytes_moved": 2948,
     "tile_mem_stall_share": 0.9005971178390366,
+    "tile_read_bytes": 165952.0,
+    "check": {
+     "identical_across_runs": true,
+     "match_reference": 100,
+     "valid_alternative": 0,
+     "wrong": 0,
+     "nvdla_cells_differing": 915
+    }
+   },
+   {
+    "mode": "serial",
+    "clear": "full",
+    "xfer": "allocated",
+    "nn": "nvdla",
+    "handoff": "reasonlink",
+    "resident": true,
+    "puzzles": 100,
+    "cycles_per_us": 78.106,
+    "median_us": {
+     "T_nn": 896567.4019921646,
+     "T_conv": 0.0,
+     "T_xfer": 60.526720098327914,
+     "T_sync": 458.04419634855196,
+     "T_sat": 2967.166414872097
+    },
+    "wall_us_per_puzzle": 924031.4882339385,
+    "wall_us_per_puzzle_no_stalls": 923250.7801456171,
+    "ssh_stall_us": 78070.80883213587,
+    "handoff_share": 0.0005873777500525637,
+    "bytes_moved": 2948,
+    "tile_mem_stall_share": 0.9006876972654736,
     "tile_read_bytes": 165952.0,
     "check": {
      "identical_across_runs": true,

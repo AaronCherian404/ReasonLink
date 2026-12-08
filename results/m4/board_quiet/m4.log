@@ -118,3 +118,27 @@ started
 2026-12-08 13:29:49 no progress for 1200 s: hang; reprogramming
 2026-12-08 13:29:49 attempt 2: 4 runs left; programming top_rl.bit 192946a1
 2026-12-08 13:30:07 PROGRAM FAILED (~/m2/program_m4.log)
+2026-12-08 14:55:41 attempt 1: 4 runs left; programming top_rl.bit 192946a1
+2026-12-08 14:58:56 Linux up
+c6052108583f23c2d1f174587a34d92d  /root/rl_board_m4 (one login)
+4484 /root/rl_repeats.sh
+107 /root/rl_order.txt
+started
+2026-12-08 14:59:26 runs started (NVDLA driver quiet); watching the UART (no SSH to the board except in the gaps)
+2026-12-08 14:59:31 RLREP 98.74 nvdla driver quiet 25f316e1a9aa
+2026-12-08 14:59:36 RLREP 104.56 checks: sataccel [PASS  /root/CU_SATACCEL/rl/data/base.cnf result=SAT expect=SAT grid==ref=n/a decisions=127 conflicts=0 restarts=0 build_cyc=66156604 load_cyc=47533573 solve_cyc=950960 bytes=5293556 tile_busy=869631 tile_mem_active=88469 tile_mem_stall=844115] irq 0->1; nvdla seven.pgm [0 2 0 0 0 0 0 124 0 0]
+2026-12-08 14:59:36 RLREP 105.41 binary /root/rl_board_m4 c6052108583f puzzles 100..199
+2026-12-08 14:59:36 RLREP 105.79 start 2 double_reasonlink_resident
+2026-12-08 15:01:16 RLREP 207.00 end 2 double_reasonlink_resident rc=0 Shutdown signal received, exiting
+2026-12-08 15:01:20 fetched double_reasonlink_resident r2
+2026-12-08 15:02:05 RLREP 252.46 start 3 serial_reasonlink_resident
+2026-12-08 15:03:40 RLREP 351.53 end 3 serial_reasonlink_resident rc=0 Shutdown signal received, exiting
+2026-12-08 15:03:45 fetched serial_reasonlink_resident r3
+2026-12-08 15:04:25 RLREP 396.99 start 3 double_reasonlink_resident
+2026-12-08 15:06:10 RLREP 498.13 end 3 double_reasonlink_resident rc=0 Shutdown signal received, exiting
+2026-12-08 15:06:15 fetched double_reasonlink_resident r3
+2026-12-08 15:06:55 RLREP 543.59 start 3 double_reasonlink
+2026-12-08 15:08:35 RLREP 644.74 end 3 double_reasonlink rc=0 Shutdown signal received, exiting
+2026-12-08 15:08:39 fetched double_reasonlink r3
+2026-12-08 15:09:19 RLREP 690.15 BATCH DONE
+2026-12-08 15:09:19 finished: 39 of 39 runs fetched; 0 missing

@@ -14,7 +14,10 @@
 | board_double_lean_r3 | 898930.1 | 410030.9 | 73108.9 | 1369561.6 | 12978.0 | 33.65% | 1411.1 (1410.5) | 632,212 | PASS (100+0 alt, NVDLA logit diffs 916) |
 | board_double_reasonlink_r1 | 898058.7 | 0.0 | 60.9 | 886041.1 | 12534.3 | -1.19% | 924.2 (923.4) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
 | board_double_reasonlink_r2 | 898717.1 | 0.0 | 60.8 | 886603.4 | 12516.9 | -1.19% | 923.6 (922.9) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_double_reasonlink_r3 | 899147.2 | 0.0 | 60.6 | 887087.3 | 12527.0 | -1.19% | 923.6 (922.9) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 916) |
 | board_double_reasonlink_resident_r1 | 897651.1 | 0.0 | 60.7 | 894664.8 | 3261.3 | -0.21% | 922.3 (921.6) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_double_reasonlink_resident_r2 | 896991.1 | 0.0 | 60.3 | 894163.0 | 3277.9 | -0.21% | 923.0 (922.3) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_double_reasonlink_resident_r3 | 894472.5 | 0.0 | 60.3 | 891533.9 | 3284.4 | -0.21% | 921.5 (920.7) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
 | board_serial_delta_r1 | 895056.9 | 145.8 | 332.0 | 513.0 | 10114.7 | 0.11% | 931.9 (931.3) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 915) |
 | board_serial_delta_r2 | 894633.6 | 147.4 | 330.3 | 517.3 | 10121.9 | 0.11% | 930.3 (929.8) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 915) |
 | board_serial_delta_r3 | 893864.0 | 148.3 | 334.0 | 511.0 | 10108.2 | 0.11% | 929.5 (929.0) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 915) |
@@ -35,5 +38,6 @@
 | board_serial_reasonlink_r3 | 895601.2 | 0.0 | 60.7 | 515.2 | 10050.7 | 0.06% | 931.5 (930.9) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
 | board_serial_reasonlink_resident_r1 | 895824.3 | 0.0 | 61.1 | 472.6 | 2964.2 | 0.06% | 924.9 (924.4) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
 | board_serial_reasonlink_resident_r2 | 898118.0 | 0.0 | 61.3 | 444.7 | 2963.7 | 0.06% | 925.8 (925.2) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_resident_r3 | 896567.4 | 0.0 | 60.5 | 458.0 | 2967.2 | 0.06% | 924.0 (923.3) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
 
 T_* are medians in microseconds per puzzle. Handoff share: T_handoff / T_e2e for serial runs, the exposed handoff fraction of wall time for double-buffered runs. ReasonLink's per-cell push and credit wait (about 18 us per cell) are inside T_nn. A negative exposed handoff means the solve itself was hidden behind the next puzzle's NVDLA work (wall < sum T_nn + sum T_sat): nothing of the handoff is exposed. The no-SSH-stall wall time removes, per puzzle, the NVDLA time above the run's median per cell.
