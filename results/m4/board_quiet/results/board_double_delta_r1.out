@@ -1,0 +1,3 @@
+Emulator starting
+double clear=full xfer=allocated nn=nvdla handoff=delta window=0 puzzles=100  wall 92580.1 ms (925801.0 us/puzzle)  matches reference 100/100  NVDLA cells != emulator: 915
+Shutdown signal received, exiting

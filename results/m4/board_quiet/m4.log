@@ -1,0 +1,120 @@
+2026-12-08 11:19:01 order (seed 20261202): 39 runs
+2026-12-08 11:19:01 attempt 1: 39 runs left; programming top_rl.bit 192946a1
+2026-12-08 11:22:03 Linux up
+c6052108583f23c2d1f174587a34d92d  /root/rl_board_m4 (one login)
+4484 /root/rl_repeats.sh
+792 /root/rl_order.txt
+started
+2026-12-08 11:22:33 runs started (NVDLA driver quiet); watching the UART (no SSH to the board except in the gaps)
+2026-12-08 11:22:38 RLREP 98.75 nvdla driver quiet 25f316e1a9aa
+2026-12-08 11:22:43 RLREP 104.57 checks: sataccel [PASS  /root/CU_SATACCEL/rl/data/base.cnf result=SAT expect=SAT grid==ref=n/a decisions=127 conflicts=0 restarts=0 build_cyc=66138504 load_cyc=47615509 solve_cyc=947914 bytes=5293556 tile_busy=866762 tile_mem_active=88469 tile_mem_stall=841166] irq 0->1; nvdla seven.pgm [0 2 0 0 0 0 0 124 0 0]
+2026-12-08 11:22:43 RLREP 105.42 binary /root/rl_board_m4 c6052108583f puzzles 100..199
+2026-12-08 11:22:43 RLREP 105.80 start 1 double_faithful
+2026-12-08 11:26:38 RLREP 337.99 end 1 double_faithful rc=0 Shutdown signal received, exiting
+2026-12-08 11:26:43 fetched double_faithful r1
+2026-12-08 11:27:23 RLREP 383.46 start 1 serial_faithful_trace
+2026-12-08 11:29:38 RLREP 521.62 end 1 serial_faithful_trace rc=0 serial clear=full xfer=allocated nn=trace handoff=full  window=0 puzzles=100  wall 134092.3 ms (1340922.8 us/puzzle)  matches reference 100/100  NVDLA
+2026-12-08 11:29:42 fetched serial_faithful_trace r1
+2026-12-08 11:30:22 RLREP 567.08 start 1 serial_reasonlink_resident
+2026-12-08 11:32:03 RLREP 666.17 end 1 serial_reasonlink_resident rc=0 Shutdown signal received, exiting
+2026-12-08 11:32:07 fetched serial_reasonlink_resident r1
+2026-12-08 11:32:47 RLREP 711.64 start 1 double_lean
+2026-12-08 11:35:17 RLREP 858.55 end 1 double_lean rc=0 Shutdown signal received, exiting
+2026-12-08 11:35:22 fetched double_lean r1
+2026-12-08 11:36:02 RLREP 904.01 start 1 double_reasonlink
+2026-12-08 11:37:42 RLREP 1005.18 end 1 double_reasonlink rc=0 Shutdown signal received, exiting
+2026-12-08 11:37:46 fetched double_reasonlink r1
+2026-12-08 11:38:26 RLREP 1050.65 start 1 serial_lean
+2026-12-08 11:40:57 RLREP 1197.59 end 1 serial_lean rc=0 Shutdown signal received, exiting
+2026-12-08 11:41:01 fetched serial_lean r1
+2026-12-08 11:41:41 RLREP 1243.06 start 1 double_delta_resident
+2026-12-08 11:43:21 RLREP 1343.74 end 1 double_delta_resident rc=0 Shutdown signal received, exiting
+2026-12-08 11:43:26 fetched double_delta_resident r1
+2026-12-08 11:44:06 RLREP 1389.21 start 1 serial_delta_resident
+2026-12-08 11:45:46 RLREP 1488.79 end 1 serial_delta_resident rc=0 Shutdown signal received, exiting
+2026-12-08 11:45:51 fetched serial_delta_resident r1
+2026-12-08 11:46:31 RLREP 1534.27 start 1 double_reasonlink_resident
+2026-12-08 11:48:16 RLREP 1635.44 end 1 double_reasonlink_resident rc=0 Shutdown signal received, exiting
+2026-12-08 11:48:20 fetched double_reasonlink_resident r1
+2026-12-08 11:49:00 RLREP 1680.89 start 1 serial_faithful
+2026-12-08 11:52:50 RLREP 1911.96 end 1 serial_faithful rc=0 Shutdown signal received, exiting
+2026-12-08 11:52:55 fetched serial_faithful r1
+2026-12-08 11:53:35 RLREP 1957.41 start 1 serial_reasonlink
+2026-12-08 11:55:15 RLREP 2056.97 end 1 serial_reasonlink rc=0 Shutdown signal received, exiting
+2026-12-08 11:55:20 fetched serial_reasonlink r1
+2026-12-08 11:56:00 RLREP 2102.44 start 1 double_delta
+2026-12-08 11:57:40 RLREP 2204.11 end 1 double_delta rc=0 Shutdown signal received, exiting
+2026-12-08 11:57:45 fetched double_delta r1
+2026-12-08 11:58:30 RLREP 2249.56 start 1 serial_delta
+2026-12-08 12:00:05 RLREP 2349.16 end 1 serial_delta rc=0 Shutdown signal received, exiting
+2026-12-08 12:00:09 fetched serial_delta r1
+2026-12-08 12:00:54 RLREP 2394.61 start 2 double_faithful
+2026-12-08 12:04:44 RLREP 2626.23 end 2 double_faithful rc=0 Shutdown signal received, exiting
+2026-12-08 12:04:49 fetched double_faithful r2
+2026-12-08 12:05:29 RLREP 2671.70 start 2 double_lean
+2026-12-08 12:07:54 RLREP 2818.19 end 2 double_lean rc=0 Shutdown signal received, exiting
+2026-12-08 12:07:59 fetched double_lean r2
+2026-12-08 12:08:44 RLREP 2863.66 start 2 serial_delta_resident
+2026-12-08 12:10:19 RLREP 2962.71 end 2 serial_delta_resident rc=0 Shutdown signal received, exiting
+2026-12-08 12:10:23 fetched serial_delta_resident r2
+2026-12-08 12:11:03 RLREP 3008.19 start 2 double_reasonlink
+2026-12-08 12:12:49 RLREP 3109.37 end 2 double_reasonlink rc=0 Shutdown signal received, exiting
+2026-12-08 12:12:53 fetched double_reasonlink r2
+2026-12-08 12:13:33 RLREP 3154.83 start 2 double_delta_resident
+2026-12-08 12:15:13 RLREP 3255.97 end 2 double_delta_resident rc=0 Shutdown signal received, exiting
+2026-12-08 12:15:18 fetched double_delta_resident r2
+2026-12-08 12:15:58 RLREP 3301.43 start 2 serial_faithful
+2026-12-08 12:19:48 RLREP 3532.03 end 2 serial_faithful rc=0 Shutdown signal received, exiting
+2026-12-08 12:19:53 fetched serial_faithful r2
+2026-12-08 12:20:38 RLREP 3577.50 start 2 serial_delta
+2026-12-08 12:22:13 RLREP 3677.08 end 2 serial_delta rc=0 Shutdown signal received, exiting
+2026-12-08 12:22:17 fetched serial_delta r2
+2026-12-08 12:23:02 RLREP 3722.53 start 2 double_reasonlink_resident
+2026-12-08 12:27:42 RLREP 4007.16 end 2 serial_faithful_trace rc=0 serial clear=full xfer=allocated nn=trace handoff=full  window=0 puzzles=100  wall 133956.7 ms (1339566.8 us/puzzle)  matches reference 100/100  NVDLA
+2026-12-08 12:27:47 fetched serial_faithful_trace r2
+2026-12-08 12:28:32 RLREP 4052.64 start 2 double_delta
+2026-12-08 12:30:12 RLREP 4153.79 end 2 double_delta rc=0 Shutdown signal received, exiting
+2026-12-08 12:30:17 fetched double_delta r2
+2026-12-08 12:30:57 RLREP 4199.24 start 2 serial_reasonlink_resident
+2026-12-08 12:32:37 RLREP 4298.31 end 2 serial_reasonlink_resident rc=0 Shutdown signal received, exiting
+2026-12-08 12:32:41 fetched serial_reasonlink_resident r2
+2026-12-08 12:33:21 RLREP 4343.77 start 2 serial_reasonlink
+2026-12-08 12:35:02 RLREP 4443.77 end 2 serial_reasonlink rc=0 Shutdown signal received, exiting
+2026-12-08 12:35:06 fetched serial_reasonlink r2
+2026-12-08 12:35:46 RLREP 4489.22 start 2 serial_lean
+2026-12-08 12:38:11 RLREP 4635.65 end 2 serial_lean rc=0 Shutdown signal received, exiting
+2026-12-08 12:38:16 fetched serial_lean r2
+2026-12-08 12:39:01 RLREP 4681.12 start 3 serial_reasonlink
+2026-12-08 12:40:41 RLREP 4780.68 end 3 serial_reasonlink rc=0 Shutdown signal received, exiting
+2026-12-08 12:40:45 fetched serial_reasonlink r3
+2026-12-08 12:41:25 RLREP 4826.15 start 3 serial_delta_resident
+2026-12-08 12:43:01 RLREP 4925.21 end 3 serial_delta_resident rc=0 Shutdown signal received, exiting
+2026-12-08 12:43:05 fetched serial_delta_resident r3
+2026-12-08 12:43:50 RLREP 4970.68 start 3 serial_faithful
+2026-12-08 12:47:40 RLREP 5201.77 end 3 serial_faithful rc=0 Shutdown signal received, exiting
+2026-12-08 12:47:45 fetched serial_faithful r3
+2026-12-08 12:48:25 RLREP 5247.23 start 3 double_lean
+2026-12-08 12:50:50 RLREP 5394.19 end 3 double_lean rc=0 Shutdown signal received, exiting
+2026-12-08 12:50:55 fetched double_lean r3
+2026-12-08 12:51:40 RLREP 5439.66 start 3 double_delta
+2026-12-08 12:53:20 RLREP 5540.84 end 3 double_delta rc=0 Shutdown signal received, exiting
+2026-12-08 12:53:24 fetched double_delta r3
+2026-12-08 12:54:04 RLREP 5586.29 start 3 serial_lean
+2026-12-08 12:56:29 RLREP 5732.74 end 3 serial_lean rc=0 Shutdown signal received, exiting
+2026-12-08 12:56:34 fetched serial_lean r3
+2026-12-08 12:57:14 RLREP 5778.21 start 3 double_faithful
+2026-12-08 13:01:09 RLREP 6009.87 end 3 double_faithful rc=0 Shutdown signal received, exiting
+2026-12-08 13:01:14 fetched double_faithful r3
+2026-12-08 13:01:54 RLREP 6055.34 start 3 serial_delta
+2026-12-08 13:03:34 RLREP 6154.90 end 3 serial_delta rc=0 Shutdown signal received, exiting
+2026-12-08 13:03:38 fetched serial_delta r3
+2026-12-08 13:04:19 RLREP 6200.37 start 3 double_delta_resident
+2026-12-08 13:05:59 RLREP 6301.57 end 3 double_delta_resident rc=0 Shutdown signal received, exiting
+2026-12-08 13:06:03 fetched double_delta_resident r3
+2026-12-08 13:06:43 RLREP 6347.03 start 3 serial_faithful_trace
+2026-12-08 13:09:03 RLREP 6485.09 end 3 serial_faithful_trace rc=0 serial clear=full xfer=allocated nn=trace handoff=full  window=0 puzzles=100  wall 134005.7 ms (1340057.1 us/puzzle)  matches reference 100/100  NVDLA
+2026-12-08 13:09:08 fetched serial_faithful_trace r3
+2026-12-08 13:09:48 RLREP 6530.56 start 3 serial_reasonlink_resident
+2026-12-08 13:29:49 no progress for 1200 s: hang; reprogramming
+2026-12-08 13:29:49 attempt 2: 4 runs left; programming top_rl.bit 192946a1
+2026-12-08 13:30:07 PROGRAM FAILED (~/m2/program_m4.log)
