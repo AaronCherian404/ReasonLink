@@ -1,0 +1,1 @@
+serial clear=full xfer=allocated nn=trace handoff=delta window=0 puzzles=100  wall 980.9 ms (9809.2 us/puzzle)  matches reference 100/100  NVDLA cells != emulator: 0

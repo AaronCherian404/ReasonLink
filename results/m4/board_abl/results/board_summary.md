@@ -1,0 +1,52 @@
+| Run | T_nn | T_conv | T_xfer | T_sync | T_sat | Handoff share | ms/puzzle (wall, no SSH stalls) | Bytes moved | Checks |
+|---|---|---|---|---|---|---|---|---|---|
+| board_double_delta_cell_r1 | 895941.7 | 0.0 | 208.7 | 884000.2 | 12541.0 | -1.18% | 922.4 (921.8) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_double_delta_cell_r2 | 898755.3 | 0.0 | 208.6 | 886702.6 | 12528.5 | -1.18% | 924.9 (924.1) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 916) |
+| board_double_delta_cell_r3 | 897933.7 | 0.0 | 209.8 | 885938.3 | 12531.1 | -1.18% | 924.2 (923.6) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 921) |
+| board_double_delta_trace_r1 | 165.3 | 89.0 | 152.2 | 452.5 | 9336.6 | 10.34% | 10.6 (10.6) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_double_delta_trace_r2 | 164.6 | 88.6 | 164.2 | 451.2 | 9270.7 | 10.16% | 10.6 (10.6) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_double_delta_trace_r3 | 167.6 | 88.9 | 146.3 | 446.2 | 9299.0 | 10.11% | 10.6 (10.6) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_double_reasonlink_trace_w16_r1 | 2596.8 | 0.0 | 2874.5 | 425.7 | 9311.5 | -13.57% | 10.6 (10.6) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_double_reasonlink_trace_w16_r2 | 2617.5 | 0.0 | 2899.6 | 428.0 | 9321.8 | -13.41% | 10.6 (10.6) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_double_reasonlink_trace_w16_r3 | 2613.9 | 0.0 | 2899.6 | 435.5 | 9312.6 | -13.25% | 10.6 (10.6) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_delta_cell_r1 | 894538.7 | 0.0 | 210.9 | 504.1 | 10094.4 | 0.08% | 930.1 (929.7) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 917) |
+| board_serial_delta_cell_r2 | 894640.1 | 0.0 | 209.3 | 494.3 | 10096.2 | 0.08% | 930.3 (929.7) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_delta_cell_r3 | 894926.5 | 0.0 | 210.0 | 512.6 | 10102.2 | 0.08% | 931.3 (930.7) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_delta_cell_trace_r1 | 211.0 | 0.0 | 32.4 | 394.7 | 8060.6 | 4.96% | 9.6 (9.6) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_delta_cell_trace_r2 | 211.3 | 0.0 | 32.2 | 394.7 | 8089.7 | 4.95% | 9.6 (9.6) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_delta_cell_trace_r3 | 211.3 | 0.0 | 32.1 | 394.7 | 8038.4 | 4.97% | 9.6 (9.6) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_delta_resident_trace_r1 | 145.0 | 85.7 | 85.2 | 318.7 | 1360.1 | 24.90% | 3.0 (3.0) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_delta_resident_trace_r2 | 143.6 | 84.5 | 68.0 | 339.6 | 1353.0 | 25.19% | 2.9 (2.9) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_delta_resident_trace_r3 | 145.0 | 85.0 | 69.7 | 324.5 | 1353.3 | 24.83% | 3.0 (3.0) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_delta_trace_r1 | 146.7 | 87.4 | 93.3 | 409.0 | 8123.2 | 6.73% | 9.8 (9.8) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_delta_trace_r2 | 146.4 | 86.3 | 95.5 | 421.4 | 8152.2 | 6.85% | 9.8 (9.8) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_delta_trace_r3 | 148.0 | 86.4 | 95.8 | 415.0 | 8235.3 | 6.99% | 10.0 (10.0) | 3,940 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_resident_trace_w16_r1 | 548.1 | 0.0 | 77.6 | 327.6 | 1288.4 | 17.66% | 3.2 (3.2) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_resident_trace_w16_r2 | 547.8 | 0.0 | 77.6 | 323.5 | 1297.9 | 17.39% | 3.3 (3.3) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_resident_trace_w16_r3 | 547.9 | 0.0 | 77.7 | 329.5 | 1285.8 | 17.64% | 3.2 (3.2) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w16_r1 | 554.8 | 0.0 | 78.4 | 434.0 | 8033.6 | 5.58% | 10.1 (10.1) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w16_r2 | 555.0 | 0.0 | 78.3 | 431.4 | 8037.7 | 5.57% | 10.1 (10.1) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w16_r3 | 556.5 | 0.0 | 78.6 | 409.6 | 7971.6 | 5.37% | 10.0 (10.0) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w1_r1 | 556.0 | 0.0 | 78.2 | 416.0 | 8069.1 | 5.44% | 10.0 (10.0) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w1_r2 | 560.5 | 0.0 | 79.0 | 426.6 | 8090.8 | 5.53% | 10.0 (10.0) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w1_r3 | 556.8 | 0.0 | 78.8 | 436.1 | 8020.2 | 5.59% | 10.0 (10.0) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w4_r1 | 562.7 | 0.0 | 78.6 | 433.7 | 8034.0 | 5.66% | 10.1 (10.1) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w4_r2 | 566.9 | 0.0 | 78.5 | 437.7 | 7966.5 | 5.69% | 10.0 (10.0) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w4_r3 | 566.7 | 0.0 | 78.6 | 409.7 | 8110.5 | 5.32% | 10.1 (10.1) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w81_r1 | 543.0 | 0.0 | 79.0 | 436.9 | 8062.5 | 5.64% | 10.0 (10.0) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w81_r2 | 543.4 | 0.0 | 78.8 | 446.3 | 8036.4 | 5.72% | 10.0 (10.0) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_trace_w81_r3 | 548.3 | 0.0 | 78.9 | 484.7 | 7974.4 | 6.07% | 10.1 (10.1) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 0) |
+| board_serial_reasonlink_w16_r1 | 901905.3 | 0.0 | 60.4 | 513.7 | 10056.5 | 0.06% | 937.4 (936.8) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_w16_r2 | 899268.4 | 0.0 | 60.8 | 497.5 | 10049.9 | 0.06% | 934.8 (934.3) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_w16_r3 | 900823.0 | 0.0 | 61.1 | 507.4 | 10046.4 | 0.06% | 937.1 (936.4) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_w1_r1 | 896432.4 | 0.0 | 60.6 | 495.4 | 10051.1 | 0.06% | 931.9 (931.2) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_w1_r2 | 900230.9 | 0.0 | 60.3 | 515.2 | 10054.3 | 0.06% | 935.1 (934.5) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_w1_r3 | 895798.1 | 0.0 | 60.7 | 507.0 | 10051.4 | 0.06% | 931.1 (930.5) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 917) |
+| board_serial_reasonlink_w4_r1 | 899290.4 | 0.0 | 60.3 | 502.0 | 10049.0 | 0.06% | 935.2 (934.5) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_w4_r2 | 899733.0 | 0.0 | 60.9 | 508.4 | 10046.9 | 0.06% | 935.5 (934.9) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 917) |
+| board_serial_reasonlink_w4_r3 | 898957.5 | 0.0 | 61.4 | 505.6 | 10044.8 | 0.06% | 934.3 (933.7) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_w81_r1 | 899742.1 | 0.0 | 60.7 | 510.9 | 10060.9 | 0.06% | 936.3 (935.7) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_w81_r2 | 903314.7 | 0.0 | 61.4 | 496.7 | 10051.9 | 0.06% | 938.3 (937.7) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 915) |
+| board_serial_reasonlink_w81_r3 | 900969.5 | 0.0 | 61.7 | 501.5 | 10051.4 | 0.06% | 937.0 (936.5) | 2,948 | PASS (100+0 alt, NVDLA logit diffs 938) |
+
+T_* are medians in microseconds per puzzle. Handoff share: T_handoff / T_e2e for serial runs, the exposed handoff fraction of wall time for double-buffered runs. ReasonLink's per-cell push and credit wait (about 18 us per cell) are inside T_nn. A negative exposed handoff means the solve itself was hidden behind the next puzzle's NVDLA work (wall < sum T_nn + sum T_sat): nothing of the handoff is exposed. The no-SSH-stall wall time removes, per puzzle, the NVDLA time above the run's median per cell.

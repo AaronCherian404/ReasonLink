@@ -1,0 +1,3 @@
+Emulator starting
+serial clear=full xfer=allocated nn=nvdla handoff=reasonlink window=4 puzzles=100  wall 93424.9 ms (934248.5 us/puzzle)  matches reference 100/100  NVDLA cells != emulator: 915
+Shutdown signal received, exiting
