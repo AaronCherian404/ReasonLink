@@ -1,0 +1,31 @@
+2026-12-09 12:25:15 order (seed 20261202): 6 runs
+2026-12-09 12:25:15 attempt 1: 6 runs left; programming top_rl.bit 192946a1
+2026-12-09 12:28:15 Linux up
+c6052108583f23c2d1f174587a34d92d  /root/rl_board_m4 (one login)
+4484 /root/rl_repeats.sh
+105 /root/rl_order.txt
+started
+2026-12-09 12:28:45 runs started (NVDLA driver stock); watching the UART (no SSH to the board except in the gaps)
+2026-12-09 12:28:50 RLREP 98.75 nvdla driver stock 085b3ce19bac
+2026-12-09 12:28:55 RLREP 104.59 checks: sataccel [PASS  /root/CU_SATACCEL/rl/data/base.cnf result=SAT expect=SAT grid==ref=n/a decisions=127 conflicts=0 restarts=0 build_cyc=67252213 load_cyc=47567518 solve_cyc=943789 bytes=5293556 tile_busy=861613 tile_mem_active=88469 tile_mem_stall=837407] irq 0->1; nvdla seven.pgm [0 2 0 0 0 0 0 124 0 0]
+2026-12-09 12:28:55 RLREP 105.45 binary /root/rl_board_m4 c6052108583f puzzles 100..199
+2026-12-09 12:28:55 RLREP 105.82 start 1 double_reasonlink
+2026-12-09 12:33:15 RLREP 367.46 end 1 double_reasonlink rc=0 Shutdown signal received, exiting
+2026-12-09 12:33:19 fetched double_reasonlink r1
+2026-12-09 12:34:04 RLREP 412.92 start 1 serial_reasonlink
+2026-12-09 12:38:25 RLREP 672.73 end 1 serial_reasonlink rc=0 Shutdown signal received, exiting
+2026-12-09 12:38:29 fetched serial_reasonlink r1
+2026-12-09 12:39:09 RLREP 718.19 start 1 serial_faithful
+2026-12-09 12:45:39 RLREP 1108.38 end 1 serial_faithful rc=0 Shutdown signal received, exiting
+2026-12-09 12:45:44 fetched serial_faithful r1
+2026-12-09 12:46:24 RLREP 1153.83 start 1 serial_delta
+2026-12-09 12:50:39 RLREP 1412.08 end 1 serial_delta rc=0 Shutdown signal received, exiting
+2026-12-09 12:50:44 fetched serial_delta r1
+2026-12-09 12:51:29 RLREP 1457.54 start 1 double_faithful
+2026-12-09 12:57:59 RLREP 1847.93 end 1 double_faithful rc=0 Shutdown signal received, exiting
+2026-12-09 12:58:04 fetched double_faithful r1
+2026-12-09 12:58:44 RLREP 1893.40 start 1 serial_lean
+2026-12-09 13:03:49 RLREP 2198.54 end 1 serial_lean rc=0 Shutdown signal received, exiting
+2026-12-09 13:03:53 fetched serial_lean r1
+2026-12-09 13:04:34 RLREP 2243.96 BATCH DONE
+2026-12-09 13:04:34 finished: 6 of 6 runs fetched; 0 missing

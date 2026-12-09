@@ -1,0 +1,3 @@
+Emulator starting
+serial clear=full xfer=allocated nn=nvdla handoff=full  window=0 puzzles=100  wall 385128.8 ms (3851288.1 us/puzzle)  matches reference 100/100  NVDLA cells != emulator: 915
+Shutdown signal received, exiting

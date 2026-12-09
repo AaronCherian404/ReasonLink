@@ -1,0 +1,188 @@
+{
+ "board_double_faithful_r1": {
+  "mode": "double",
+  "clear": "full",
+  "xfer": "allocated",
+  "nn": "nvdla",
+  "handoff": "full",
+  "resident": false,
+  "puzzles": 100,
+  "cycles_per_us": 78.107,
+  "median_us": {
+   "T_nn": 2441663.0007553743,
+   "T_conv": 719101.661822884,
+   "T_xfer": 608179.1964868705,
+   "T_sync": 3754460.451688069,
+   "T_sat": 13459.478663884158
+  },
+  "wall_us_per_puzzle": 3842884.0289602727,
+  "wall_us_per_puzzle_no_stalls": 3842200.9223150657,
+  "ssh_stall_us": 68310.66452069394,
+  "handoff_share": 0.34403609737750873,
+  "bytes_moved": 5293556,
+  "tile_mem_stall_share": 0.9851053051879513,
+  "tile_read_bytes": 651648.0,
+  "check": {
+   "identical_across_runs": true,
+   "match_reference": 100,
+   "valid_alternative": 0,
+   "wrong": 0,
+   "nvdla_cells_differing": 915
+  }
+ },
+ "board_double_reasonlink_r1": {
+  "mode": "double",
+  "clear": "full",
+  "xfer": "allocated",
+  "nn": "nvdla",
+  "handoff": "reasonlink",
+  "resident": false,
+  "puzzles": 100,
+  "cycles_per_us": 78.098,
+  "median_us": {
+   "T_nn": 2463403.1025122283,
+   "T_conv": 0.0,
+   "T_xfer": 63.24105610899127,
+   "T_sync": 2451243.6554073086,
+   "T_sat": 12603.139645061332
+  },
+  "wall_us_per_puzzle": 2529960.1404645448,
+  "wall_us_per_puzzle_no_stalls": 2529193.362361065,
+  "ssh_stall_us": 76677.8103479459,
+  "handoff_share": -0.004373625611349867,
+  "bytes_moved": 2948,
+  "tile_mem_stall_share": 0.9867370723259878,
+  "tile_read_bytes": 651152.0,
+  "check": {
+   "identical_across_runs": true,
+   "match_reference": 100,
+   "valid_alternative": 0,
+   "wrong": 0,
+   "nvdla_cells_differing": 915
+  }
+ },
+ "board_serial_delta_r1": {
+  "mode": "serial",
+  "clear": "full",
+  "xfer": "allocated",
+  "nn": "nvdla",
+  "handoff": "delta",
+  "resident": false,
+  "puzzles": 100,
+  "cycles_per_us": 78.101,
+  "median_us": {
+   "T_nn": 2439364.5215810295,
+   "T_conv": 147.1235963688045,
+   "T_xfer": 338.0750566574052,
+   "T_sync": 558.0722397920641,
+   "T_sat": 10178.986184555895
+  },
+  "wall_us_per_puzzle": 2516403.753216988,
+  "wall_us_per_puzzle_no_stalls": 2515658.1670800587,
+  "ssh_stall_us": 74558.6136929288,
+  "handoff_share": 0.0004255453800266853,
+  "bytes_moved": 3940,
+  "tile_mem_stall_share": 0.9806466156549442,
+  "tile_read_bytes": 650656.0,
+  "check": {
+   "identical_across_runs": true,
+   "match_reference": 100,
+   "valid_alternative": 0,
+   "wrong": 0,
+   "nvdla_cells_differing": 915
+  }
+ },
+ "board_serial_faithful_r1": {
+  "mode": "serial",
+  "clear": "full",
+  "xfer": "allocated",
+  "nn": "nvdla",
+  "handoff": "full",
+  "resident": false,
+  "puzzles": 100,
+  "cycles_per_us": 78.097,
+  "median_us": {
+   "T_nn": 2441461.9063472347,
+   "T_conv": 719390.0854066098,
+   "T_xfer": 608637.1051384816,
+   "T_sync": 709.1949754792118,
+   "T_sat": 10978.008118109532
+  },
+  "wall_us_per_puzzle": 3851292.5538753094,
+  "wall_us_per_puzzle_no_stalls": 3850408.186253614,
+  "ssh_stall_us": 88436.76216951292,
+  "handoff_share": 0.35077530190896855,
+  "bytes_moved": 5293556,
+  "tile_mem_stall_share": 0.9820734999773804,
+  "tile_read_bytes": 651648.0,
+  "check": {
+   "identical_across_runs": true,
+   "match_reference": 100,
+   "valid_alternative": 0,
+   "wrong": 0,
+   "nvdla_cells_differing": 915
+  }
+ },
+ "board_serial_lean_r1": {
+  "mode": "serial",
+  "clear": "lean",
+  "xfer": "used",
+  "nn": "nvdla",
+  "handoff": "full",
+  "resident": false,
+  "puzzles": 100,
+  "cycles_per_us": 78.106,
+  "median_us": {
+   "T_nn": 2439257.387396615,
+   "T_conv": 407851.9255883031,
+   "T_xfer": 73050.46987427343,
+   "T_sync": 526.4768391672856,
+   "T_sat": 10585.870483701638
+  },
+  "wall_us_per_puzzle": 2999175.4906153176,
+  "wall_us_per_puzzle_no_stalls": 2998388.383983261,
+  "ssh_stall_us": 78710.6632057107,
+  "handoff_share": 0.16366506484597654,
+  "bytes_moved": 632212,
+  "tile_mem_stall_share": 0.9814308871496202,
+  "tile_read_bytes": 651648.0,
+  "check": {
+   "identical_across_runs": true,
+   "match_reference": 100,
+   "valid_alternative": 0,
+   "wrong": 0,
+   "nvdla_cells_differing": 916
+  }
+ },
+ "board_serial_reasonlink_r1": {
+  "mode": "serial",
+  "clear": "full",
+  "xfer": "allocated",
+  "nn": "nvdla",
+  "handoff": "reasonlink",
+  "resident": false,
+  "puzzles": 100,
+  "cycles_per_us": 78.095,
+  "median_us": {
+   "T_nn": 2458809.8277738653,
+   "T_conv": 0.0,
+   "T_xfer": 63.806901850310524,
+   "T_sync": 557.3468211793329,
+   "T_sat": 10118.214994557911
+  },
+  "wall_us_per_puzzle": 2530863.209936616,
+  "wall_us_per_puzzle_no_stalls": 2529545.744638414,
+  "ssh_stall_us": 131746.52982016257,
+  "handoff_share": 0.00025578391108141895,
+  "bytes_moved": 2948,
+  "tile_mem_stall_share": 0.980493287090445,
+  "tile_read_bytes": 650656.0,
+  "check": {
+   "identical_across_runs": true,
+   "match_reference": 100,
+   "valid_alternative": 0,
+   "wrong": 0,
+   "nvdla_cells_differing": 915
+  }
+ }
+}
